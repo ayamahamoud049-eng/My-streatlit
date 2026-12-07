@@ -8,8 +8,13 @@ from DSS2 import DEFAULT_PROBLEM_DATA, run_dss_engine
 st.set_page_config(page_title="Decision Support System", page_icon="🎯", layout="wide")
 
 D = DEFAULT_PROBLEM_DATA
-DEFAULT_ALTS = D["matrix_alternatives"] + ["Do Nothing"]
+DEFAULT_ALTS = list(D["matrix_alternatives"])
+DO_NOTHING = "Do Nothing"  # evaluated in the Decision Tree only
 RESERVED_NAMES = {"criterion", "type", "weight"}
+
+
+def default_at(values, i):
+    return values[i] if i < len(values) else 0.0
 
 st.markdown(
     """
@@ -171,19 +176,30 @@ with st.container(border=True):
 
     with tab_t:
         st.caption("For each alternative: its cost and the expected return if demand is high or low.")
+        name_taken = DO_NOTHING.lower() in {a.lower() for a in alts}
+        include_do_nothing = st.checkbox(
+            f"Add the '{DO_NOTHING}' option (Decision Tree only)",
+            value=True,
+            disabled=name_taken,
+            help="This option is evaluated in the Decision Tree only. It is not part of the Decision Matrix.",
+        )
+        add_do_nothing = include_do_nothing and not name_taken
+        tree_alts = alts + [DO_NOTHING] if add_do_nothing else list(alts)
+
         tree_rows = []
-        for i, a in enumerate(alts):
+        for i, a in enumerate(tree_alts):
+            is_extra = add_do_nothing and i == len(alts)
             tree_rows.append(
                 {
                     "Alternative": a,
-                    "Cost": D["tree_costs"][i] if i < len(D["tree_costs"]) else 0.0,
-                    "High Return": D["tree_high_returns"][i] if i < len(D["tree_high_returns"]) else 0.0,
-                    "Low Return": D["tree_low_returns"][i] if i < len(D["tree_low_returns"]) else 0.0,
+                    "Cost": 0.0 if is_extra else default_at(D["tree_costs"], i),
+                    "High Return": 0.0 if is_extra else default_at(D["tree_high_returns"], i),
+                    "Low Return": 0.0 if is_extra else default_at(D["tree_low_returns"], i),
                 }
             )
         tree_df = st.data_editor(
             pd.DataFrame(tree_rows),
-            key="tree_" + sig_key,
+            key="tree_" + "|".join(tree_alts),
             disabled=["Alternative"],
             hide_index=True,
         )
@@ -204,7 +220,7 @@ with st.container(border=True):
     )
     calculate = st.button("Calculate", type="primary")
 
-current_sig = repr((company_name, problem_title, alts, matrix_df.to_dict("records"), tree_df.to_dict("records"), prob_high))
+current_sig = repr((company_name, problem_title, alts, tree_alts, matrix_df.to_dict("records"), tree_df.to_dict("records"), prob_high))
 
 if calculate:
     try:
@@ -215,7 +231,7 @@ if calculate:
             criteria_scores=scores,
             criteria_weights=weights,
             criteria_types=types,
-            tree_alternatives=alts,
+            tree_alternatives=tree_alts,
             tree_costs=costs,
             tree_high_returns=highs,
             tree_low_returns=lows,
@@ -229,7 +245,7 @@ if calculate:
         st.session_state["dss"] = {
             "result": result,
             "sig": current_sig,
-            "tree": (list(alts), costs, highs, lows, prob_high),
+            "tree": (list(tree_alts), costs, highs, lows, prob_high),
         }
 
 # ------------------------------------------------ D. Results & Recommendation
@@ -287,7 +303,14 @@ if state:
             st.info(tree_res["explanation"])
 
         with tab3:
-            st.dataframe(cmp_res["comparison_df"], hide_index=True)
+            st.dataframe(cmp_res["comparison_df"].astype(str), hide_index=True)
+            matrix_names = set(matrix_res["results_df"]["Alternative"])
+            only_tree = [a for a in state["tree"][0] if a not in matrix_names]
+            if only_tree:
+                st.caption(
+                    f"{', '.join(only_tree)}: evaluated in the Decision Tree only, "
+                    "so it has no Decision Matrix rank."
+                )
             if cmp_res["agreed"]:
                 st.success(cmp_res["comparison_explanation"])
             else:
