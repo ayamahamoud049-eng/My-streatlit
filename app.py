@@ -151,11 +151,8 @@ def matrix_inputs(alts):
 def tree_inputs(alts):
     st.caption("For each alternative: its cost and the expected return if demand is high or low.")
 
-    root_label = st.text_input(
-        "Label of the first box in the tree diagram",
-        value=DEFAULT_ROOT_LABEL,
-        key="tree_root_label",
-        help="This is the yellow box at the start of the tree. Type your own question or title if you like.",
+    
+
     )
     root_label = root_label.strip() or DEFAULT_ROOT_LABEL
 
