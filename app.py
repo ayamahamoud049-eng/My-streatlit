@@ -3,18 +3,20 @@ import html
 import pandas as pd
 import streamlit as st
 
-from DSS2 import DEFAULT_PROBLEM_DATA, run_dss_engine
+from DSS2 import (
+    DEFAULT_PROBLEM_DATA,
+    calculate_decision_matrix,
+    calculate_decision_tree,
+    compare_techniques,
+)
 
 st.set_page_config(page_title="Decision Support System", page_icon="🎯", layout="wide")
 
 D = DEFAULT_PROBLEM_DATA
 DEFAULT_ALTS = list(D["matrix_alternatives"])
 DO_NOTHING = "Do Nothing"  # evaluated in the Decision Tree only
+DEFAULT_ROOT_LABEL = "Decision"  # default text of the first box in the tree diagram
 RESERVED_NAMES = {"criterion", "type", "weight"}
-
-
-def default_at(values, i):
-    return values[i] if i < len(values) else 0.0
 
 st.markdown(
     """
@@ -34,7 +36,7 @@ st.markdown(
 </style>
 <div class="hero">
   <h1>🎯 Make the Best Decision in Minutes</h1>
-  <p>Define the problem, enter your data, apply two decision techniques, and compare the results.</p>
+  <p>Define the problem, enter your data, apply the decision technique(s) you choose, and compare the results.</p>
 </div>
 """,
     unsafe_allow_html=True,
@@ -42,6 +44,10 @@ st.markdown(
 
 
 # ---------------------------------------------------------------- helpers
+def default_at(values, i):
+    return values[i] if i < len(values) else 0.0
+
+
 def step_header(letter, title, subtitle=""):
     st.markdown(
         f'<span class="step-badge">{letter}</span><span class="step-title">{title}</span>',
@@ -96,14 +102,14 @@ def esc(text):
     return str(text).replace('"', "'").replace("\\", "/")
 
 
-def build_tree_dot(alts, costs, highs, lows, p_high, best):
+def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label):
     p_low = round(1.0 - p_high, 6)
     lines = [
         "digraph G {",
         '  graph [rankdir=LR, bgcolor="white", nodesep=0.35, ranksep=1.0];',
         '  node [fontname="Helvetica", fontsize=11, style=filled, fontcolor="black", color="#555555"];',
         '  edge [fontname="Helvetica", fontsize=10, fontcolor="black", color="#555555"];',
-        '  D [label="Decision", shape=square, fillcolor="#FFE08A"];',
+        f'  D [label="{esc(root_label)}", shape=square, fillcolor="#FFE08A"];',
     ]
     for i, name in enumerate(alts):
         net = p_high * highs[i] + p_low * lows[i] - costs[i]
@@ -116,6 +122,73 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best):
         lines.append(f'  A{i} -> L{i} [label="p = {p_low:g}"];')
     lines.append("}")
     return "\n".join(lines)
+
+
+def matrix_inputs(alts):
+    st.caption(
+        "Each row is a criterion (e.g. Price, Quality, Time, Risk). Weight = importance. "
+        "Type: 'benefit' = higher is better, 'cost' = lower is better (use it for Risk or Cost). "
+        "Add or delete rows as you need."
+    )
+    rows = []
+    for crit in D["criteria_weights"]:
+        row = {"Criterion": crit, "Type": D["criteria_types"][crit], "Weight": D["criteria_weights"][crit]}
+        defaults = D["criteria_scores"][crit]
+        for i, a in enumerate(alts):
+            row[a] = default_at(defaults, i)
+        rows.append(row)
+    return st.data_editor(
+        pd.DataFrame(rows),
+        num_rows="dynamic",
+        key="matrix_" + "|".join(alts),
+        column_config={
+            "Type": st.column_config.SelectboxColumn("Type", options=["benefit", "cost"], required=True),
+            "Weight": st.column_config.NumberColumn("Weight", min_value=0.0),
+        },
+    )
+
+
+def tree_inputs(alts):
+    st.caption("For each alternative: its cost and the expected return if demand is high or low.")
+
+    root_label = st.text_input(
+        "Label of the first box in the tree diagram",
+        value=DEFAULT_ROOT_LABEL,
+        key="tree_root_label",
+        help="This is the yellow box at the start of the tree. Type your own question or title if you like.",
+    )
+    root_label = root_label.strip() or DEFAULT_ROOT_LABEL
+
+    name_taken = DO_NOTHING.lower() in {a.lower() for a in alts}
+    include_do_nothing = st.checkbox(
+        f"Add the '{DO_NOTHING}' option (Decision Tree only)",
+        value=True,
+        disabled=name_taken,
+        help="This option is evaluated in the Decision Tree only. It is not part of the Decision Matrix.",
+    )
+    add_do_nothing = include_do_nothing and not name_taken
+    tree_alts = alts + [DO_NOTHING] if add_do_nothing else list(alts)
+
+    tree_rows = []
+    for i, a in enumerate(tree_alts):
+        is_extra = add_do_nothing and i == len(alts)
+        tree_rows.append(
+            {
+                "Alternative": a,
+                "Cost": 0.0 if is_extra else default_at(D["tree_costs"], i),
+                "High Return": 0.0 if is_extra else default_at(D["tree_high_returns"], i),
+                "Low Return": 0.0 if is_extra else default_at(D["tree_low_returns"], i),
+            }
+        )
+    tree_df = st.data_editor(
+        pd.DataFrame(tree_rows),
+        key="tree_" + "|".join(tree_alts),
+        disabled=["Alternative"],
+        hide_index=True,
+    )
+    prob_high = st.slider("Probability of high demand", 0.0, 1.0, float(D["prob_high_demand"]), 0.05)
+    st.caption(f"Probability of low demand = {1 - prob_high:.2f}")
+    return tree_alts, tree_df, prob_high, root_label
 
 
 # ------------------------------------------------------ A. Problem Definition
@@ -144,178 +217,209 @@ if any(a.lower() in RESERVED_NAMES for a in alts):
     st.error("Alternative names cannot be 'Criterion', 'Type' or 'Weight'.")
     st.stop()
 
-sig_key = "|".join(alts)
+# Containers are created in display order (B, then C) but filled C first,
+# because the technique checkboxes in C decide what B shows.
+cont_b = st.container(border=True)
+cont_c = st.container(border=True)
 
-# ------------------------------------------------------------ B. Data Input
-with st.container(border=True):
-    step_header("B", "Data Input", "Enter the data of the problem. You can change any number and press Calculate again.")
-    tab_m, tab_t = st.tabs(["Criteria & scores (Decision Matrix)", "Costs, returns & probability (Decision Tree)"])
-
-    with tab_m:
-        st.caption(
-            "Each row is a criterion (e.g. Price, Quality, Time, Risk). Weight = importance. "
-            "Type: 'benefit' = higher is better, 'cost' = lower is better (use it for Risk or Cost). "
-            "Add or delete rows as you need."
-        )
-        rows = []
-        for crit in D["criteria_weights"]:
-            row = {"Criterion": crit, "Type": D["criteria_types"][crit], "Weight": D["criteria_weights"][crit]}
-            defaults = D["criteria_scores"][crit]
-            for i, a in enumerate(alts):
-                row[a] = defaults[i] if i < len(defaults) else 0.0
-            rows.append(row)
-        matrix_df = st.data_editor(
-            pd.DataFrame(rows),
-            num_rows="dynamic",
-            key="matrix_" + sig_key,
-            column_config={
-                "Type": st.column_config.SelectboxColumn("Type", options=["benefit", "cost"], required=True),
-                "Weight": st.column_config.NumberColumn("Weight", min_value=0.0),
-            },
-        )
-
-    with tab_t:
-        st.caption("For each alternative: its cost and the expected return if demand is high or low.")
-        name_taken = DO_NOTHING.lower() in {a.lower() for a in alts}
-        include_do_nothing = st.checkbox(
-            f"Add the '{DO_NOTHING}' option (Decision Tree only)",
-            value=True,
-            disabled=name_taken,
-            help="This option is evaluated in the Decision Tree only. It is not part of the Decision Matrix.",
-        )
-        add_do_nothing = include_do_nothing and not name_taken
-        tree_alts = alts + [DO_NOTHING] if add_do_nothing else list(alts)
-
-        tree_rows = []
-        for i, a in enumerate(tree_alts):
-            is_extra = add_do_nothing and i == len(alts)
-            tree_rows.append(
-                {
-                    "Alternative": a,
-                    "Cost": 0.0 if is_extra else default_at(D["tree_costs"], i),
-                    "High Return": 0.0 if is_extra else default_at(D["tree_high_returns"], i),
-                    "Low Return": 0.0 if is_extra else default_at(D["tree_low_returns"], i),
-                }
-            )
-        tree_df = st.data_editor(
-            pd.DataFrame(tree_rows),
-            key="tree_" + "|".join(tree_alts),
-            disabled=["Alternative"],
-            hide_index=True,
-        )
-        prob_high = st.slider("Probability of high demand", 0.0, 1.0, float(D["prob_high_demand"]), 0.05)
-        st.caption(f"Probability of low demand = {1 - prob_high:.2f}")
-
-# --------------------------------------------------- C. Apply Decision Techniques
-with st.container(border=True):
-    step_header("C", "Apply Decision Techniques", "Both techniques are applied on the same problem and the same alternatives.")
-    t1, t2 = st.columns(2)
-    t1.markdown(
-        "**1. Decision Matrix**  \nScores each alternative against weighted criteria "
-        "(benefit / cost) and ranks them by total weighted score."
+# ------------------------------------------------ C. Apply Decision Techniques
+with cont_c:
+    step_header(
+        "C",
+        "Apply Decision Techniques",
+        "Choose how to solve the problem: Decision Matrix, Decision Tree, or both (to compare them).",
     )
-    t2.markdown(
-        "**2. Decision Tree**  \nUses probabilities, costs and returns to compute the Expected Return "
+    t1, t2 = st.columns(2)
+    use_matrix = t1.checkbox("Decision Matrix", value=True)
+    t1.caption(
+        "Scores each alternative against weighted criteria (benefit / cost) "
+        "and ranks them by total weighted score."
+    )
+    use_tree = t2.checkbox("Decision Tree", value=True)
+    t2.caption(
+        "Uses probabilities, costs and returns to compute the Expected Return "
         "and Net EV (expected return − cost) of each alternative."
     )
-    calculate = st.button("Calculate", type="primary")
+    if not (use_matrix or use_tree):
+        st.warning("Select at least one technique.")
+    calculate = st.button("Calculate", type="primary", disabled=not (use_matrix or use_tree))
 
-current_sig = repr((company_name, problem_title, alts, tree_alts, matrix_df.to_dict("records"), tree_df.to_dict("records"), prob_high))
+# ------------------------------------------------------------ B. Data Input
+matrix_df = tree_df = prob_high = None
+tree_alts = []
+root_label = DEFAULT_ROOT_LABEL
 
+with cont_b:
+    step_header("B", "Data Input", "Enter the data for the technique(s) you selected in Part C. You can change any number and press Calculate again.")
+    labels = []
+    if use_matrix:
+        labels.append("Criteria & scores (Decision Matrix)")
+    if use_tree:
+        labels.append("Costs, returns & probability (Decision Tree)")
+
+    if not labels:
+        st.info("Tick at least one technique in Part C to enter its data.")
+    else:
+        tabs = st.tabs(labels)
+        pos = 0
+        if use_matrix:
+            with tabs[pos]:
+                matrix_df = matrix_inputs(alts)
+            pos += 1
+        if use_tree:
+            with tabs[pos]:
+                tree_alts, tree_df, prob_high, root_label = tree_inputs(alts)
+
+current_sig = repr(
+    (
+        company_name,
+        problem_title,
+        alts,
+        use_matrix,
+        use_tree,
+        matrix_df.to_dict("records") if matrix_df is not None else None,
+        tree_alts,
+        tree_df.to_dict("records") if tree_df is not None else None,
+        prob_high,
+        root_label,
+    )
+)
+
+# ---------------------------------------------------------------- calculate
 if calculate:
     try:
-        scores, weights, types = build_matrix_inputs(matrix_df, alts)
-        costs, highs, lows = build_tree_inputs(tree_df)
-        result = run_dss_engine(
-            matrix_alternatives=alts,
-            criteria_scores=scores,
-            criteria_weights=weights,
-            criteria_types=types,
-            tree_alternatives=tree_alts,
-            tree_costs=costs,
-            tree_high_returns=highs,
-            tree_low_returns=lows,
-            prob_high_demand=prob_high,
-            company_name=company_name,
-            problem_title=problem_title,
-        )
+        matrix_res = tree_res = comparison = None
+        tree_data = None
+        if use_matrix:
+            scores, weights, types = build_matrix_inputs(matrix_df, alts)
+            matrix_res = calculate_decision_matrix(
+                alternatives=alts,
+                criteria_scores=scores,
+                criteria_weights=weights,
+                criteria_types=types,
+            )
+        if use_tree:
+            costs, highs, lows = build_tree_inputs(tree_df)
+            tree_res = calculate_decision_tree(
+                alternatives=tree_alts,
+                costs=costs,
+                high_demand_returns=highs,
+                low_demand_returns=lows,
+                prob_high_demand=prob_high,
+            )
+            tree_data = (list(tree_alts), costs, highs, lows, prob_high, root_label)
+        if matrix_res is not None and tree_res is not None:
+            comparison = compare_techniques(matrix_res, tree_res)
     except ValueError as err:
         st.error(str(err))
     else:
         st.session_state["dss"] = {
-            "result": result,
+            "company": company_name.strip() or D["company_name"],
+            "problem": problem_title.strip() or D["problem_title"],
+            "matrix": matrix_res,
+            "tree": tree_res,
+            "comparison": comparison,
+            "tree_inputs": tree_data,
             "sig": current_sig,
-            "tree": (list(tree_alts), costs, highs, lows, prob_high),
         }
 
 # ------------------------------------------------ D. Results & Recommendation
 state = st.session_state.get("dss")
 if state:
-    res = state["result"]
-    matrix_res = res["decision_matrix"]
-    tree_res = res["decision_tree"]
-    cmp_res = res["comparison"]
+    m_res, t_res, cmp_res = state["matrix"], state["tree"], state["comparison"]
 
     with st.container(border=True):
         step_header("D", "Results & Recommendation")
         if state["sig"] != current_sig:
-            st.warning("You changed the inputs. Press Calculate to refresh the results.")
+            st.warning("You changed the inputs or the techniques. Press Calculate to refresh the results.")
 
-        st.markdown(f"### {res['company_name']}")
-        st.caption(res["problem_title"])
+        st.markdown(f"### {state['company']}")
+        st.caption(state["problem"])
 
-        if cmp_res["agreed"]:
+        # --- recommended decision
+        if cmp_res is not None and cmp_res["agreed"]:
             st.markdown(
                 best_card("RECOMMENDED DECISION", cmp_res["matrix_best"], "Both techniques agree on this alternative."),
                 unsafe_allow_html=True,
             )
-        else:
+        elif cmp_res is not None:
             b1, b2 = st.columns(2)
             b1.markdown(
-                best_card("DECISION MATRIX SUGGESTS", cmp_res["matrix_best"], f"Total score {matrix_res['best_score']:g}"),
+                best_card("DECISION MATRIX SUGGESTS", cmp_res["matrix_best"], f"Total score {m_res['best_score']:g}"),
                 unsafe_allow_html=True,
             )
             b2.markdown(
-                best_card("DECISION TREE SUGGESTS", cmp_res["tree_best"], f"Net EV {tree_res['best_net_ev']:g}"),
+                best_card("DECISION TREE SUGGESTS", cmp_res["tree_best"], f"Net EV {t_res['best_net_ev']:g}"),
+                unsafe_allow_html=True,
+            )
+        elif m_res is not None:
+            st.markdown(
+                best_card("RECOMMENDED DECISION", m_res["best_alternative"], f"Based on the Decision Matrix · total score {m_res['best_score']:g}"),
+                unsafe_allow_html=True,
+            )
+        elif t_res is not None:
+            st.markdown(
+                best_card("RECOMMENDED DECISION", t_res["best_alternative"], f"Based on the Decision Tree · Net EV {t_res['best_net_ev']:g}"),
                 unsafe_allow_html=True,
             )
 
+        # --- ranking
         st.markdown("#### Ranking of alternatives")
-        r1, r2 = st.columns(2)
-        with r1:
-            render_ranking(matrix_res["results_df"], "Total Score", "Decision Matrix")
-        with r2:
-            render_ranking(tree_res["results_df"], "Net EV", "Decision Tree")
+        rank_cols = st.columns(int(m_res is not None) + int(t_res is not None))
+        k = 0
+        if m_res is not None:
+            with rank_cols[k]:
+                render_ranking(m_res["results_df"], "Total Score", "Decision Matrix")
+            k += 1
+        if t_res is not None:
+            with rank_cols[k]:
+                render_ranking(t_res["results_df"], "Net EV", "Decision Tree")
 
-        tab1, tab2, tab3 = st.tabs(["Decision Matrix", "Decision Tree", "Comparison"])
+        # --- details
+        tab_labels = []
+        if m_res is not None:
+            tab_labels.append("Decision Matrix")
+        if t_res is not None:
+            tab_labels.append("Decision Tree")
+        if cmp_res is not None:
+            tab_labels.append("Comparison")
+        res_tabs = st.tabs(tab_labels)
+        pos = 0
 
-        with tab1:
-            st.dataframe(matrix_res["results_df"], hide_index=True)
-            st.bar_chart(matrix_res["results_df"].set_index("Alternative")["Total Score"])
-            st.info(matrix_res["explanation"])
+        if m_res is not None:
+            with res_tabs[pos]:
+                st.dataframe(m_res["results_df"], hide_index=True)
+                st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"])
+                st.info(m_res["explanation"])
+            pos += 1
 
-        with tab2:
-            st.dataframe(tree_res["results_df"], hide_index=True)
-            st.bar_chart(tree_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]])
-            st.markdown("**Decision tree diagram**")
-            t_alts, t_costs, t_highs, t_lows, t_p = state["tree"]
-            st.graphviz_chart(build_tree_dot(t_alts, t_costs, t_highs, t_lows, t_p, tree_res["best_alternative"]))
-            st.info(tree_res["explanation"])
-
-        with tab3:
-            st.dataframe(cmp_res["comparison_df"].astype(str), hide_index=True)
-            matrix_names = set(matrix_res["results_df"]["Alternative"])
-            only_tree = [a for a in state["tree"][0] if a not in matrix_names]
-            if only_tree:
-                st.caption(
-                    f"{', '.join(only_tree)}: evaluated in the Decision Tree only, "
-                    "so it has no Decision Matrix rank."
+        if t_res is not None:
+            with res_tabs[pos]:
+                st.dataframe(t_res["results_df"], hide_index=True)
+                st.bar_chart(t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]])
+                st.markdown("**Decision tree diagram**")
+                t_alts, t_costs, t_highs, t_lows, t_p, t_root = state["tree_inputs"]
+                st.graphviz_chart(
+                    build_tree_dot(t_alts, t_costs, t_highs, t_lows, t_p, t_res["best_alternative"], t_root)
                 )
-            if cmp_res["agreed"]:
-                st.success(cmp_res["comparison_explanation"])
-            else:
-                st.warning(cmp_res["comparison_explanation"])
-                st.caption(
-                    "الاختلاف طبيعي: الـ Decision Matrix بتعتمد على أوزان ودرجات المعايير، "
-                    "أما الـ Decision Tree فبتعتمد على الاحتمالات والعوائد والتكلفة (القيمة المتوقعة)."
-                )
+                st.info(t_res["explanation"])
+            pos += 1
+
+        if cmp_res is not None:
+            with res_tabs[pos]:
+                st.dataframe(cmp_res["comparison_df"].astype(str), hide_index=True)
+                matrix_names = set(m_res["results_df"]["Alternative"])
+                only_tree = [a for a in state["tree_inputs"][0] if a not in matrix_names]
+                if only_tree:
+                    st.caption(
+                        f"{', '.join(only_tree)}: evaluated in the Decision Tree only, "
+                        "so it has no Decision Matrix rank."
+                    )
+                if cmp_res["agreed"]:
+                    st.success(cmp_res["comparison_explanation"])
+                else:
+                    st.warning(cmp_res["comparison_explanation"])
+                    st.caption(
+                        "الاختلاف طبيعي: الـ Decision Matrix بتعتمد على أوزان ودرجات المعايير، "
+                        "أما الـ Decision Tree فبتعتمد على الاحتمالات والعوائد والتكلفة (القيمة المتوقعة)."
+                    )
