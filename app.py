@@ -15,7 +15,7 @@ st.set_page_config(page_title="Decision Support System", page_icon="🎯", layou
 D = DEFAULT_PROBLEM_DATA
 DEFAULT_ALTS = list(D["matrix_alternatives"])
 DO_NOTHING = "Do Nothing"  # evaluated in the Decision Tree only
-DEFAULT_ROOT_LABEL = "Decision"  # default text of the first box in the tree diagram
+DEFAULT_ROOT_LABEL = "Decision"  # fixed text of the yellow box in the tree diagram
 RESERVED_NAMES = {"criterion", "type", "weight"}
 
 st.markdown(
@@ -151,10 +151,7 @@ def matrix_inputs(alts):
 def tree_inputs(alts):
     st.caption("For each alternative: its cost and the expected return if demand is high or low.")
 
-    
-
-    )
-    root_label = root_label.strip() or DEFAULT_ROOT_LABEL
+    root_label = DEFAULT_ROOT_LABEL
 
     name_taken = DO_NOTHING.lower() in {a.lower() for a in alts}
     include_do_nothing = st.checkbox(
