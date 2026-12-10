@@ -21,26 +21,6 @@ RESERVED_NAMES = {"criterion", "type", "weight"}
 st.markdown(
     """
 <style>
-.stApp,
-[data-testid="stAppViewContainer"],
-[data-testid="stHeader"] {
-  background-color: #e5cdae !important;
-  color: #1f2937 !important;
-}
-
-[data-testid="stCaptionContainer"],
-[data-testid="stCaptionContainer"] *,
-.hero p,
-.best-card .label,
-.best-card .note {
-  color: #4b5563 !important;
-  opacity: 1 !important;
-}
-
-[data-testid="stVerticalBlockBorderWrapper"] {
-  border-width: 5px !important;
-  border-color: black !important;
-}
 .hero {text-align:center; padding:1.2rem 0 0.4rem;}
 .hero h1 {margin-bottom:0.2rem;}
 .hero p {opacity:.7; margin:0;}
