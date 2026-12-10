@@ -26,7 +26,7 @@ st.markdown(
         radial-gradient(circle at 82% 8%, rgba(139, 92, 246, 0.22) 0%, transparent 38%),
         radial-gradient(circle at 14% 22%, rgba(56, 189, 248, 0.12) 0%, transparent 34%),
         linear-gradient(180deg, #06091A 0%, #090D24 55%, #06091A 100%);
-    color: #F8FAFC;
+    color: rgb(184, 32, 184);
 }
 .hero {text-align:center; padding:1.2rem 0 0.4rem;}
 .hero h1 {margin-bottom:0.2rem; color:#F8FAFC;}
