@@ -21,18 +21,36 @@ RESERVED_NAMES = {"criterion", "type", "weight"}
 st.markdown(
     """
 <style>
+.stApp {
+    background:
+        radial-gradient(circle at 82% 8%, rgba(139, 92, 246, 0.22) 0%, transparent 38%),
+        radial-gradient(circle at 14% 22%, rgba(56, 189, 248, 0.12) 0%, transparent 34%),
+        linear-gradient(180deg, #06091A 0%, #090D24 55%, #06091A 100%);
+    color: #F8FAFC;
+}
 .hero {text-align:center; padding:1.2rem 0 0.4rem;}
-.hero h1 {margin-bottom:0.2rem;}
-.hero p {opacity:.7; margin:0;}
-.step-badge {display:inline-block; background:#6C5CE7; color:#fff; border-radius:8px;
-             padding:2px 11px; font-weight:700; margin-right:10px;}
-.step-title {font-size:1.25rem; font-weight:700;}
+.hero h1 {margin-bottom:0.2rem; color:#F8FAFC;}
+.hero p {opacity:.8; margin:0; color:#CBD5E1;}
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(17, 23, 49, 0.78);
+    border: 1px solid rgba(139, 92, 246, 0.28) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+.step-badge {display:inline-block; background:linear-gradient(135deg, #A855F7, #6366F1); color:#fff; border-radius:8px;
+             padding:2px 11px; font-weight:700; margin-right:10px; box-shadow:0 0 12px rgba(139,92,246,.5);}
+.step-title {font-size:1.25rem; font-weight:700; color:#F8FAFC;}
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(90deg, #9333EA 0%, #6366F1 55%, #38BDF8 100%);
+    color:#fff; border:1px solid rgba(196,181,253,.35); border-radius:999px;
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.45);
+}
 .best-card {border-radius:16px; padding:1.1rem 1.4rem;
-            background:linear-gradient(135deg, rgba(108,92,231,.20), rgba(0,184,148,.20));
-            border:1px solid rgba(108,92,231,.40); margin-bottom:.6rem;}
-.best-card .label {font-size:.72rem; letter-spacing:.08em; opacity:.75; font-weight:600;}
-.best-card .name {font-size:1.7rem; font-weight:800; margin:.15rem 0;}
-.best-card .note {opacity:.8;}
+            background:linear-gradient(135deg, rgba(139,92,246,.22), rgba(56,189,248,.16));
+            border:1px solid rgba(167,139,250,.40); border-left:5px solid #38BDF8; margin-bottom:.6rem;}
+.best-card .label {font-size:.72rem; letter-spacing:.08em; color:#38BDF8; font-weight:700;}
+.best-card .name {font-size:1.7rem; font-weight:800; margin:.15rem 0; color:#F8FAFC;}
+.best-card .note {opacity:.85; color:#CBD5E1;}
 </style>
 <div class="hero">
   <h1>🎯 Make the Best Decision in Minutes</h1>
