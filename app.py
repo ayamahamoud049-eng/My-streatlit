@@ -24,7 +24,7 @@ st.markdown(
 .stApp,
 [data-testid="stAppViewContainer"],
 [data-testid="stHeader"] {
-  background-color: #ede6da !important;
+  background-color: #e5cdae !important;
   color: #1f2937 !important;
 }
 
@@ -36,9 +36,10 @@ st.markdown(
   color: #4b5563 !important;
   opacity: 1 !important;
 }
+
 [data-testid="stVerticalBlockBorderWrapper"] {
   border-width: 2px !important;
-  border-color: #9ca3af !important;
+  border-color: #8c7a65 !important;
 }
 .hero {text-align:center; padding:1.2rem 0 0.4rem;}
 .hero h1 {margin-bottom:0.2rem;}
