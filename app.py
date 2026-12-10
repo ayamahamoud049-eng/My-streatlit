@@ -32,6 +32,16 @@ html, body, [class*="css"] {
     font-family: 'Plus Jakarta Sans', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* Cosmic Midnight Background */
+.stApp {
+    background:
+        radial-gradient(circle at 82% 8%, rgba(139, 92, 246, 0.22) 0%, transparent 38%),
+        radial-gradient(circle at 14% 22%, rgba(56, 189, 248, 0.12) 0%, transparent 34%),
+        radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.14) 0%, transparent 42%),
+        linear-gradient(180deg, #06091A 0%, #090D24 55%, #06091A 100%);
+    color: #F8FAFC;
+}
+
 /* Main page spacing */
 .block-container {
     padding-top: 2rem;
@@ -45,18 +55,19 @@ footer {visibility: hidden;}
 
 /* Hero Banner */
 .hero {
-    background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 55%, #ECFDF5 100%);
-    border: 1px solid #E2E8F0;
+    background: linear-gradient(135deg, rgba(24, 28, 66, 0.88) 0%, rgba(15, 20, 48, 0.92) 55%, rgba(28, 22, 68, 0.88) 100%);
+    border: 1px solid rgba(139, 92, 246, 0.32);
     border-radius: 20px;
     padding: 2rem 2.2rem;
     margin-bottom: 1.5rem;
-    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), 0 0 28px rgba(139, 92, 246, 0.14);
     text-align: center;
 }
 .hero-pill {
     display: inline-block;
-    background: rgba(79, 70, 229, 0.10);
-    color: #4F46E5;
+    background: rgba(139, 92, 246, 0.18);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    color: #C4B5FD;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -69,11 +80,11 @@ footer {visibility: hidden;}
     margin: 0 0 0.45rem 0;
     font-size: 2.05rem;
     font-weight: 800;
-    color: #0F172A;
+    color: #F8FAFC;
     letter-spacing: -0.02em;
 }
 .hero p {
-    color: #475569;
+    color: #CBD5E1;
     font-size: 1rem;
     margin: 0 auto;
     max-width: 680px;
@@ -82,11 +93,12 @@ footer {visibility: hidden;}
 
 /* Section Containers */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0 !important;
+    background: rgba(17, 23, 49, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(139, 92, 246, 0.24) !important;
     border-radius: 16px !important;
     padding: 1.25rem 1.35rem !important;
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
     margin-bottom: 1rem;
 }
 
@@ -103,42 +115,43 @@ footer {visibility: hidden;}
     justify-content: center;
     width: 32px;
     height: 32px;
-    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    background: linear-gradient(135deg, #A855F7, #6366F1);
     color: #FFFFFF;
     border-radius: 10px;
     font-weight: 800;
     font-size: 0.9rem;
-    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
     flex-shrink: 0;
 }
 .step-title {
     font-size: 1.22rem;
     font-weight: 700;
-    color: #0F172A;
+    color: #F8FAFC;
     letter-spacing: -0.01em;
 }
 
 /* Primary Button */
 div.stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #4F46E5, #4338CA);
+    background: linear-gradient(90deg, #9333EA 0%, #6366F1 55%, #38BDF8 100%);
     color: #FFFFFF;
-    border: none;
-    border-radius: 12px;
-    padding: 0.65rem 1.8rem;
+    border: 1px solid rgba(196, 181, 253, 0.35);
+    border-radius: 999px;
+    padding: 0.65rem 1.9rem;
     font-weight: 700;
     font-size: 0.98rem;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+    box-shadow: 0 0 22px rgba(139, 92, 246, 0.45);
     transition: all 0.2s ease;
 }
 div.stButton > button[kind="primary"]:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.36);
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
 }
 
 /* Tabs */
 .stTabs [data-baseweb="tab-list"] {
     gap: 0.5rem;
-    background-color: #F1F5F9;
+    background-color: rgba(10, 14, 34, 0.85);
+    border: 1px solid rgba(139, 92, 246, 0.20);
     padding: 0.35rem;
     border-radius: 12px;
 }
@@ -146,52 +159,54 @@ div.stButton > button[kind="primary"]:hover {
     border-radius: 9px;
     padding: 0.45rem 1rem;
     font-weight: 600;
-    color: #475569;
+    color: #94A3B8;
 }
 .stTabs [aria-selected="true"] {
-    background-color: #FFFFFF !important;
-    color: #4F46E5 !important;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.30), rgba(56, 189, 248, 0.18)) !important;
+    color: #F8FAFC !important;
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.25);
 }
 
 /* Recommended Decision Card */
 .best-card {
     border-radius: 16px;
     padding: 1.25rem 1.5rem;
-    background: linear-gradient(135deg, rgba(79, 70, 229, 0.07), rgba(16, 185, 129, 0.09));
-    border: 1px solid rgba(79, 70, 229, 0.22);
-    border-left: 5px solid #4F46E5;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(56, 189, 248, 0.14));
+    border: 1px solid rgba(167, 139, 250, 0.38);
+    border-left: 5px solid #38BDF8;
+    box-shadow: 0 0 24px rgba(139, 92, 246, 0.18);
     margin-bottom: 1rem;
 }
 .best-card .label {
     font-size: 0.72rem;
     letter-spacing: 0.09em;
-    color: #4F46E5;
+    color: #38BDF8;
     font-weight: 700;
     text-transform: uppercase;
 }
 .best-card .name {
     font-size: 1.65rem;
     font-weight: 800;
-    color: #0F172A;
+    color: #F8FAFC;
     margin: 0.2rem 0 0.25rem 0;
 }
 .best-card .note {
-    color: #475569;
+    color: #CBD5E1;
     font-size: 0.92rem;
 }
 
 /* Custom Ranking Bars */
 .rank-box {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: rgba(11, 16, 38, 0.78);
+    border: 1px solid rgba(139, 92, 246, 0.24);
     border-radius: 14px;
     padding: 1rem 1.1rem;
 }
 .rank-title {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #0F172A;
+    color: #F8FAFC;
     margin-bottom: 0.75rem;
 }
 .rank-row {
@@ -209,7 +224,7 @@ div.stButton > button[kind="primary"]:hover {
 }
 .rank-name {
     font-weight: 600;
-    color: #1E293B;
+    color: #E2E8F0;
 }
 .rank-badge {
     display: inline-block;
@@ -218,31 +233,32 @@ div.stButton > button[kind="primary"]:hover {
     padding: 1px 7px;
     border-radius: 6px;
     margin-right: 6px;
-    background: #E2E8F0;
-    color: #334155;
+    background: rgba(139, 92, 246, 0.22);
+    color: #C4B5FD;
 }
 .rank-badge.top {
-    background: #FEF3C7;
-    color: #B45309;
+    background: rgba(56, 189, 248, 0.22);
+    color: #38BDF8;
+    border: 1px solid rgba(56, 189, 248, 0.40);
 }
 .rank-score {
     font-weight: 700;
-    color: #4F46E5;
+    color: #38BDF8;
 }
 .rank-track {
     width: 100%;
     height: 8px;
-    background: #E2E8F0;
+    background: rgba(30, 41, 59, 0.9);
     border-radius: 999px;
     overflow: hidden;
 }
 .rank-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #6366F1, #4F46E5);
+    background: linear-gradient(90deg, #A855F7, #6366F1);
 }
 .rank-fill.top {
-    background: linear-gradient(90deg, #10B981, #059669);
+    background: linear-gradient(90deg, #E879F9, #8B5CF6, #38BDF8);
 }
 </style>
 
@@ -335,16 +351,16 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label):
     lines = [
         "digraph G {",
         '  graph [rankdir=LR, bgcolor="transparent", nodesep=0.4, ranksep=1.05];',
-        '  node [fontname="Helvetica", fontsize=11, style="filled,rounded", fontcolor="#0F172A", color="#94A3B8"];',
-        '  edge [fontname="Helvetica", fontsize=10, fontcolor="#475569", color="#94A3B8"];',
-        f'  D [label="{esc(root_label)}", shape=box, style="filled,rounded", fillcolor="#FEF3C7", color="#D97706", penwidth=1.5];',
+        '  node [fontname="Helvetica", fontsize=11, style="filled,rounded", fontcolor="#F8FAFC", color="#6366F1"];',
+        '  edge [fontname="Helvetica", fontsize=10, fontcolor="#CBD5E1", color="#64748B"];',
+        f'  D [label="{esc(root_label)}", shape=box, style="filled,rounded", fillcolor="#2E1065", color="#A855F7", penwidth=1.8];',
     ]
     for i, name in enumerate(alts):
         net = p_high * highs[i] + p_low * lows[i] - costs[i]
         is_best = name == best
-        fill = "#D1FAE5" if is_best else "#EEF2FF"
-        border = "#059669" if is_best else "#6366F1"
-        pen = "2.0" if is_best else "1.2"
+        fill = "#0C2D48" if is_best else "#171D42"
+        border = "#38BDF8" if is_best else "#8B5CF6"
+        pen = "2.2" if is_best else "1.3"
         lines.append(
             f'  A{i} [label="{esc(name)}\\nNet EV = {net:g}", shape=ellipse, style="filled", '
             f'fillcolor="{fill}", color="{border}", penwidth={pen}];'
@@ -352,11 +368,11 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label):
         lines.append(f'  D -> A{i} [label="cost {costs[i]:g}"];')
         lines.append(
             f'  H{i} [label="High demand\\nreturn {highs[i]:g}", shape=box, style="filled,rounded", '
-            f'fillcolor="#FFFFFF", color="#CBD5E1"];'
+            f'fillcolor="#111731", color="#475569"];'
         )
         lines.append(
             f'  L{i} [label="Low demand\\nreturn {lows[i]:g}", shape=box, style="filled,rounded", '
-            f'fillcolor="#FFFFFF", color="#CBD5E1"];'
+            f'fillcolor="#111731", color="#475569"];'
         )
         lines.append(f'  A{i} -> H{i} [label="p = {p_high:g}"];')
         lines.append(f'  A{i} -> L{i} [label="p = {p_low:g}"];')
@@ -639,7 +655,7 @@ if state:
         if m_res is not None:
             with res_tabs[pos]:
                 st.dataframe(m_res["results_df"], hide_index=True, use_container_width=True)
-                st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"], color="#4F46E5")
+                st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"], color="#8B5CF6")
                 st.info(m_res["explanation"])
             pos += 1
 
@@ -648,7 +664,7 @@ if state:
                 st.dataframe(t_res["results_df"], hide_index=True, use_container_width=True)
                 st.bar_chart(
                     t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]],
-                    color=["#6366F1", "#10B981"],
+                    color=["#A855F7", "#38BDF8"],
                 )
                 st.markdown("**Decision tree diagram**")
                 t_alts, t_costs, t_highs, t_lows, t_p, t_root = state["tree_inputs"]
