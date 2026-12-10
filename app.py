@@ -21,6 +21,21 @@ RESERVED_NAMES = {"criterion", "type", "weight"}
 st.markdown(
     """
 <style>
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stHeader"] {
+  background-color: #181c26 !important;
+  color: #e6eaf2 !important;
+}
+
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] *,
+.hero p,
+.best-card .label,
+.best-card .note {
+  color: #b4becd !important;
+  opacity: 1 !important;
+}
 .hero {text-align:center; padding:1.2rem 0 0.4rem;}
 .hero h1 {margin-bottom:0.2rem;}
 .hero p {opacity:.7; margin:0;}
