@@ -24,8 +24,8 @@ st.markdown(
 .stApp,
 [data-testid="stAppViewContainer"],
 [data-testid="stHeader"] {
-  background-color: #242a38 !important;
-  color: #f1f5f9 !important;
+  background-color: #ede6da !important;
+  color: #1f2937 !important;
 }
 
 [data-testid="stCaptionContainer"],
@@ -33,7 +33,7 @@ st.markdown(
 .hero p,
 .best-card .label,
 .best-card .note {
-  color: #cbd5e1 !important;
+  color: #4b5563 !important;
   opacity: 1 !important;
 }
 .hero {text-align:center; padding:1.2rem 0 0.4rem;}
