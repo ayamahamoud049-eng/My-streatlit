@@ -29,7 +29,7 @@ st.markdown(
 .step-title {font-size:1.25rem; font-weight:700;}
 .best-card {border-radius:16px; padding:1.1rem 1.4rem;
             background:linear-gradient(135deg, rgba(108,92,231,.20), rgba(0,184,148,.20));
-            border:1px solid rgba(108,92,231,.40); margin-bottom:.6rem;}
+            border:2px solid black; margin-bottom:.6rem;}
 .best-card .label {font-size:.72rem; letter-spacing:.08em; opacity:.75; font-weight:600;}
 .best-card .name {font-size:1.7rem; font-weight:800; margin:.15rem 0;}
 .best-card .note {opacity:.8;}
