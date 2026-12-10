@@ -10,33 +10,246 @@ from DSS2 import (
     compare_techniques,
 )
 
-st.set_page_config(page_title="Decision Support System", page_icon="🎯", layout="wide")
+st.set_page_config(
+    page_title="Decision Support System",
+    page_icon="🎯",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 D = DEFAULT_PROBLEM_DATA
 DEFAULT_ALTS = list(D["matrix_alternatives"])
 DO_NOTHING = "Do Nothing"  # evaluated in the Decision Tree only
-DEFAULT_ROOT_LABEL = "Decision"  # fixed text of the yellow box in the tree diagram
+DEFAULT_ROOT_LABEL = "Decision"  # fixed text of the root box in the tree diagram
 RESERVED_NAMES = {"criterion", "type", "weight"}
 
 st.markdown(
     """
 <style>
-.hero {text-align:center; padding:1.2rem 0 0.4rem;}
-.hero h1 {margin-bottom:0.2rem;}
-.hero p {opacity:.7; margin:0;}
-.step-badge {display:inline-block; background:#6C5CE7; color:#fff; border-radius:8px;
-             padding:2px 11px; font-weight:700; margin-right:10px;}
-.step-title {font-size:1.25rem; font-weight:700;}
-.best-card {border-radius:16px; padding:1.1rem 1.4rem;
-            background:linear-gradient(135deg, rgba(108,92,231,.20), rgba(0,184,148,.20));
-            border:1px solid rgba(108,92,231,.40); margin-bottom:.6rem;}
-.best-card .label {font-size:.72rem; letter-spacing:.08em; opacity:.75; font-weight:600;}
-.best-card .name {font-size:1.7rem; font-weight:800; margin:.15rem 0;}
-.best-card .note {opacity:.8;}
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Plus Jakarta Sans', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Main page spacing */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    max-width: 1180px;
+}
+
+/* Hide default Streamlit chrome clutter */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+
+/* Hero Banner */
+.hero {
+    background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 55%, #ECFDF5 100%);
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 2rem 2.2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+    text-align: center;
+}
+.hero-pill {
+    display: inline-block;
+    background: rgba(79, 70, 229, 0.10);
+    color: #4F46E5;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+}
+.hero h1 {
+    margin: 0 0 0.45rem 0;
+    font-size: 2.05rem;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.02em;
+}
+.hero p {
+    color: #475569;
+    font-size: 1rem;
+    margin: 0 auto;
+    max-width: 680px;
+    line-height: 1.55;
+}
+
+/* Section Containers */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    padding: 1.25rem 1.35rem !important;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    margin-bottom: 1rem;
+}
+
+/* Step Header */
+.step-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+}
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    color: #FFFFFF;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    flex-shrink: 0;
+}
+.step-title {
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.01em;
+}
+
+/* Primary Button */
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #4F46E5, #4338CA);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px;
+    padding: 0.65rem 1.8rem;
+    font-weight: 700;
+    font-size: 0.98rem;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+    transition: all 0.2s ease;
+}
+div.stButton > button[kind="primary"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.36);
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0.5rem;
+    background-color: #F1F5F9;
+    padding: 0.35rem;
+    border-radius: 12px;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 9px;
+    padding: 0.45rem 1rem;
+    font-weight: 600;
+    color: #475569;
+}
+.stTabs [aria-selected="true"] {
+    background-color: #FFFFFF !important;
+    color: #4F46E5 !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Recommended Decision Card */
+.best-card {
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.07), rgba(16, 185, 129, 0.09));
+    border: 1px solid rgba(79, 70, 229, 0.22);
+    border-left: 5px solid #4F46E5;
+    margin-bottom: 1rem;
+}
+.best-card .label {
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    color: #4F46E5;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.best-card .name {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 0.2rem 0 0.25rem 0;
+}
+.best-card .note {
+    color: #475569;
+    font-size: 0.92rem;
+}
+
+/* Custom Ranking Bars */
+.rank-box {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+}
+.rank-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 0.75rem;
+}
+.rank-row {
+    margin-bottom: 0.7rem;
+}
+.rank-row:last-child {
+    margin-bottom: 0;
+}
+.rank-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    margin-bottom: 0.28rem;
+}
+.rank-name {
+    font-weight: 600;
+    color: #1E293B;
+}
+.rank-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 6px;
+    margin-right: 6px;
+    background: #E2E8F0;
+    color: #334155;
+}
+.rank-badge.top {
+    background: #FEF3C7;
+    color: #B45309;
+}
+.rank-score {
+    font-weight: 700;
+    color: #4F46E5;
+}
+.rank-track {
+    width: 100%;
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.rank-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6366F1, #4F46E5);
+}
+.rank-fill.top {
+    background: linear-gradient(90deg, #10B981, #059669);
+}
 </style>
+
 <div class="hero">
+  <div class="hero-pill">Decision Support System</div>
   <h1>🎯 Make the Best Decision in Minutes</h1>
-  <p>Define the problem, enter your data, apply the decision technique(s) you choose, and compare the results.</p>
+  <p>Define the problem, enter your criteria or financial estimates, apply your preferred decision technique(s), and compare results clearly.</p>
 </div>
 """,
     unsafe_allow_html=True,
@@ -50,7 +263,8 @@ def default_at(values, i):
 
 def step_header(letter, title, subtitle=""):
     st.markdown(
-        f'<span class="step-badge">{letter}</span><span class="step-title">{title}</span>',
+        f'<div class="step-header"><span class="step-badge">{html.escape(letter)}</span>'
+        f'<span class="step-title">{html.escape(title)}</span></div>',
         unsafe_allow_html=True,
     )
     if subtitle:
@@ -89,13 +303,27 @@ def build_tree_inputs(df):
 
 
 def render_ranking(df, score_col, title):
-    st.markdown(f"**{title}**")
     values = df[score_col].astype(float)
     lo, hi = values.min(), values.max()
+    rows_html = []
     for _, row in df.iterrows():
+        rank_num = int(row["Rank"])
         s = float(row[score_col])
-        frac = 1.0 if hi == lo else min(1.0, 0.05 + 0.95 * (s - lo) / (hi - lo))
-        st.progress(frac, text=f"#{int(row['Rank'])}  {row['Alternative']}  —  {s:g}")
+        pct = 100.0 if hi == lo else min(100.0, 8.0 + 92.0 * (s - lo) / (hi - lo))
+        top_cls = " top" if rank_num == 1 else ""
+        rows_html.append(
+            f'<div class="rank-row">'
+            f'<div class="rank-meta">'
+            f'<span class="rank-name"><span class="rank-badge{top_cls}">#{rank_num}</span>{html.escape(str(row["Alternative"]))}</span>'
+            f'<span class="rank-score">{s:g}</span>'
+            f'</div>'
+            f'<div class="rank-track"><div class="rank-fill{top_cls}" style="width:{pct:.1f}%"></div></div>'
+            f'</div>'
+        )
+    st.markdown(
+        f'<div class="rank-box"><div class="rank-title">{html.escape(title)}</div>{"".join(rows_html)}</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def esc(text):
@@ -106,18 +334,30 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label):
     p_low = round(1.0 - p_high, 6)
     lines = [
         "digraph G {",
-        '  graph [rankdir=LR, bgcolor="white", nodesep=0.35, ranksep=1.0];',
-        '  node [fontname="Helvetica", fontsize=11, style=filled, fontcolor="black", color="#555555"];',
-        '  edge [fontname="Helvetica", fontsize=10, fontcolor="black", color="#555555"];',
-        f'  D [label="{esc(root_label)}", shape=square, fillcolor="#FFE08A"];',
+        '  graph [rankdir=LR, bgcolor="transparent", nodesep=0.4, ranksep=1.05];',
+        '  node [fontname="Helvetica", fontsize=11, style="filled,rounded", fontcolor="#0F172A", color="#94A3B8"];',
+        '  edge [fontname="Helvetica", fontsize=10, fontcolor="#475569", color="#94A3B8"];',
+        f'  D [label="{esc(root_label)}", shape=box, style="filled,rounded", fillcolor="#FEF3C7", color="#D97706", penwidth=1.5];',
     ]
     for i, name in enumerate(alts):
         net = p_high * highs[i] + p_low * lows[i] - costs[i]
-        fill = "#B7F0C1" if name == best else "#DCD6FF"
-        lines.append(f'  A{i} [label="{esc(name)}\\nNet EV = {net:g}", shape=ellipse, fillcolor="{fill}"];')
+        is_best = name == best
+        fill = "#D1FAE5" if is_best else "#EEF2FF"
+        border = "#059669" if is_best else "#6366F1"
+        pen = "2.0" if is_best else "1.2"
+        lines.append(
+            f'  A{i} [label="{esc(name)}\\nNet EV = {net:g}", shape=ellipse, style="filled", '
+            f'fillcolor="{fill}", color="{border}", penwidth={pen}];'
+        )
         lines.append(f'  D -> A{i} [label="cost {costs[i]:g}"];')
-        lines.append(f'  H{i} [label="High demand\\nreturn {highs[i]:g}", shape=box, fillcolor="#FFFFFF"];')
-        lines.append(f'  L{i} [label="Low demand\\nreturn {lows[i]:g}", shape=box, fillcolor="#FFFFFF"];')
+        lines.append(
+            f'  H{i} [label="High demand\\nreturn {highs[i]:g}", shape=box, style="filled,rounded", '
+            f'fillcolor="#FFFFFF", color="#CBD5E1"];'
+        )
+        lines.append(
+            f'  L{i} [label="Low demand\\nreturn {lows[i]:g}", shape=box, style="filled,rounded", '
+            f'fillcolor="#FFFFFF", color="#CBD5E1"];'
+        )
         lines.append(f'  A{i} -> H{i} [label="p = {p_high:g}"];')
         lines.append(f'  A{i} -> L{i} [label="p = {p_low:g}"];')
     lines.append("}")
@@ -140,6 +380,7 @@ def matrix_inputs(alts):
     return st.data_editor(
         pd.DataFrame(rows),
         num_rows="dynamic",
+        use_container_width=True,
         key="matrix_" + "|".join(alts),
         column_config={
             "Type": st.column_config.SelectboxColumn("Type", options=["benefit", "cost"], required=True),
@@ -179,6 +420,7 @@ def tree_inputs(alts):
         key="tree_" + "|".join(tree_alts),
         disabled=["Alternative"],
         hide_index=True,
+        use_container_width=True,
     )
     prob_high = st.slider("Probability of high demand", 0.0, 1.0, float(D["prob_high_demand"]), 0.05)
     st.caption(f"Probability of low demand = {1 - prob_high:.2f}")
@@ -236,7 +478,7 @@ with cont_c:
     )
     if not (use_matrix or use_tree):
         st.warning("Select at least one technique.")
-    calculate = st.button("Calculate", type="primary", disabled=not (use_matrix or use_tree))
+    calculate = st.button("Calculate Results", type="primary", disabled=not (use_matrix or use_tree))
 
 # ------------------------------------------------------------ B. Data Input
 matrix_df = tree_df = prob_high = None
@@ -244,7 +486,11 @@ tree_alts = []
 root_label = DEFAULT_ROOT_LABEL
 
 with cont_b:
-    step_header("B", "Data Input", "Enter the data for the technique(s) you selected in Part C. You can change any number and press Calculate again.")
+    step_header(
+        "B",
+        "Data Input",
+        "Enter the data for the technique(s) you selected in Part C. You can change any number and press Calculate again.",
+    )
     labels = []
     if use_matrix:
         labels.append("Criteria & scores (Decision Matrix)")
@@ -325,7 +571,7 @@ if state:
     with st.container(border=True):
         step_header("D", "Results & Recommendation")
         if state["sig"] != current_sig:
-            st.warning("You changed the inputs or the techniques. Press Calculate to refresh the results.")
+            st.warning("You changed the inputs or the techniques. Press Calculate Results to refresh.")
 
         st.markdown(f"### {state['company']}")
         st.caption(state["problem"])
@@ -348,12 +594,20 @@ if state:
             )
         elif m_res is not None:
             st.markdown(
-                best_card("RECOMMENDED DECISION", m_res["best_alternative"], f"Based on the Decision Matrix · total score {m_res['best_score']:g}"),
+                best_card(
+                    "RECOMMENDED DECISION",
+                    m_res["best_alternative"],
+                    f"Based on the Decision Matrix · total score {m_res['best_score']:g}",
+                ),
                 unsafe_allow_html=True,
             )
         elif t_res is not None:
             st.markdown(
-                best_card("RECOMMENDED DECISION", t_res["best_alternative"], f"Based on the Decision Tree · Net EV {t_res['best_net_ev']:g}"),
+                best_card(
+                    "RECOMMENDED DECISION",
+                    t_res["best_alternative"],
+                    f"Based on the Decision Tree · Net EV {t_res['best_net_ev']:g}",
+                ),
                 unsafe_allow_html=True,
             )
 
@@ -369,6 +623,8 @@ if state:
             with rank_cols[k]:
                 render_ranking(t_res["results_df"], "Net EV", "Decision Tree")
 
+        st.write("")
+
         # --- details
         tab_labels = []
         if m_res is not None:
@@ -382,15 +638,18 @@ if state:
 
         if m_res is not None:
             with res_tabs[pos]:
-                st.dataframe(m_res["results_df"], hide_index=True)
-                st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"])
+                st.dataframe(m_res["results_df"], hide_index=True, use_container_width=True)
+                st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"], color="#4F46E5")
                 st.info(m_res["explanation"])
             pos += 1
 
         if t_res is not None:
             with res_tabs[pos]:
-                st.dataframe(t_res["results_df"], hide_index=True)
-                st.bar_chart(t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]])
+                st.dataframe(t_res["results_df"], hide_index=True, use_container_width=True)
+                st.bar_chart(
+                    t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]],
+                    color=["#6366F1", "#10B981"],
+                )
                 st.markdown("**Decision tree diagram**")
                 t_alts, t_costs, t_highs, t_lows, t_p, t_root = state["tree_inputs"]
                 st.graphviz_chart(
@@ -401,7 +660,7 @@ if state:
 
         if cmp_res is not None:
             with res_tabs[pos]:
-                st.dataframe(cmp_res["comparison_df"].astype(str), hide_index=True)
+                st.dataframe(cmp_res["comparison_df"].astype(str), hide_index=True, use_container_width=True)
                 matrix_names = set(m_res["results_df"]["Alternative"])
                 only_tree = [a for a in state["tree_inputs"][0] if a not in matrix_names]
                 if only_tree:
