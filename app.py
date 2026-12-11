@@ -341,7 +341,7 @@ def build_matrix_inputs(df, alternatives):
         if not name:
             continue
         if name in scores:
-            raise ValueError(f"اسم الخاصية '{name}' مكرر.")
+            raise ValueError(f"Duplicate criterion name '{name}'.")
         types[name] = row["Type"] if pd.notna(row["Type"]) else "benefit"
         weights[name] = float(row["Weight"]) if pd.notna(row["Weight"]) else 0.0
         scores[name] = [float(row[a]) if pd.notna(row[a]) else 0.0 for a in alternatives]
@@ -704,6 +704,6 @@ if state:
                 else:
                     st.warning(cmp_res["comparison_explanation"])
                     st.caption(
-                        "الاختلاف طبيعي: الـ Decision Matrix بتعتمد على أوزان ودرجات المعايير، "
-                        "أما الـ Decision Tree فبتعتمد على الاحتمالات والعوائد والتكلفة (القيمة المتوقعة)."
+                        "Differences are normal: the Decision Matrix relies on criterion weights and scores, "
+                        "whereas the Decision Tree relies on probabilities, returns, and cost (Net EV)."
                     )
