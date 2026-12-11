@@ -402,6 +402,44 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label):
     return "\n".join(lines)
 
 
+def format_matrix_summary(m_res):
+    top_row = m_res["results_df"].sort_values("Rank").iloc[0]
+    n_alts = len(m_res["results_df"])
+    return (
+        f"In the Decision Matrix across {n_alts} alternatives, "
+        f"'{top_row['Alternative']}' ranks #1 with a total score of {float(top_row['Total Score']):g}."
+    )
+
+
+def format_tree_summary(t_res, tree_data):
+    top_row = t_res["results_df"].sort_values("Rank").iloc[0]
+    n_alts = len(t_res["results_df"])
+    p_high = tree_data[4] if tree_data else 0.0
+    p_low = round(1.0 - p_high, 6)
+    exp_ret = float(top_row["Expected Return"])
+    net_ev = float(top_row["Net EV"])
+    return (
+        f"In the Decision Tree across {n_alts} alternatives (high demand p={p_high:g}, low demand p={p_low:g}), "
+        f"'{top_row['Alternative']}' achieves the highest Net EV of {net_ev:g} (Expected Return = {exp_ret:g})."
+    )
+
+
+def format_comparison_summary(m_res, t_res, cmp_res):
+    m_best = cmp_res["matrix_best"]
+    t_best = cmp_res["tree_best"]
+    m_score = float(m_res["best_score"])
+    t_net_ev = float(t_res["best_net_ev"])
+    if cmp_res["agreed"]:
+        return (
+            f"Both techniques agree on '{m_best}' as the top alternative "
+            f"(Decision Matrix score = {m_score:g}, Decision Tree Net EV = {t_net_ev:g})."
+        )
+    return (
+        f"The two techniques point to different top alternatives: Decision Matrix recommends "
+        f"'{m_best}' (score = {m_score:g}), while Decision Tree recommends '{t_best}' (Net EV = {t_net_ev:g})."
+    )
+
+
 def matrix_inputs(alts):
     st.caption(
         "Each row is a criterion (e.g. Price, Quality, Time, Risk). Weight = importance. "
@@ -674,7 +712,7 @@ if state:
             with res_tabs[pos]:
                 st.dataframe(m_res["results_df"], hide_index=True)
                 st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"])
-                st.info(m_res["explanation"])
+                st.info(format_matrix_summary(m_res))
             pos += 1
 
         if t_res is not None:
@@ -686,7 +724,7 @@ if state:
                 st.graphviz_chart(
                     build_tree_dot(t_alts, t_costs, t_highs, t_lows, t_p, t_res["best_alternative"], t_root)
                 )
-                st.info(t_res["explanation"])
+                st.info(format_tree_summary(t_res, state["tree_inputs"]))
             pos += 1
 
         if cmp_res is not None:
@@ -700,9 +738,9 @@ if state:
                         "so it has no Decision Matrix rank."
                     )
                 if cmp_res["agreed"]:
-                    st.success(cmp_res["comparison_explanation"])
+                    st.success(format_comparison_summary(m_res, t_res, cmp_res))
                 else:
-                    st.warning(cmp_res["comparison_explanation"])
+                    st.warning(format_comparison_summary(m_res, t_res, cmp_res))
                     st.caption(
                         "Differences are normal: the Decision Matrix relies on criterion weights and scores, "
                         "whereas the Decision Tree relies on probabilities, returns, and cost (Net EV)."
