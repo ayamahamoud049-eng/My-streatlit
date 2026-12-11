@@ -15,81 +15,27 @@ st.set_page_config(page_title="Decision Support System", page_icon="🎯", layou
 D = DEFAULT_PROBLEM_DATA
 DEFAULT_ALTS = list(D["matrix_alternatives"])
 DO_NOTHING = "Do Nothing"  # evaluated in the Decision Tree only
-DEFAULT_ROOT_LABEL = "Decision"  # fixed text of the root box in the tree diagram
+DEFAULT_ROOT_LABEL = "Decision"  # fixed text of the yellow box in the tree diagram
 RESERVED_NAMES = {"criterion", "type", "weight"}
-
-# ---------------------------------------------------------------- palette
-BG = "#140E0A"
-SURFACE = "#1E1510"
-BORDER = "#3A2A1F"
-ACCENT = "#B8845A"
-ACCENT_HOVER = "#C99A6E"
-ACCENT_ACTIVE = "#8F6340"
-TEXT_HEADING = "#F5EBDD"
-TEXT_BODY = "#B9A898"
-TEXT_MUTED = "#7D6B5C"
 
 st.markdown(
     """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
-
-:root {
-  --bg: #140E0A;
-  --surface: #1E1510;
-  --border: #3A2A1F;
-  --accent: #B8845A;
-  --accent-hover: #C99A6E;
-  --accent-active: #8F6340;
-  --text-heading: #F5EBDD;
-  --text-body: #B9A898;
-  --text-muted: #7D6B5C;
-}
-
-h1, h2, h3, .hero h1, .step-title, .best-card .name {
-  font-family: 'Playfair Display', Georgia, serif !important;
-  color: var(--text-heading);
-}
-
 .hero {text-align:center; padding:1.2rem 0 0.4rem;}
 .hero h1 {margin-bottom:0.2rem;}
-.hero h1 .accent {color: var(--accent);}
-.hero p {color: var(--text-body); margin:0;}
-
-.step-badge {display:inline-block; background:var(--accent); color:var(--bg); border-radius:8px;
+.hero p {opacity:.7; margin:0;}
+.step-badge {display:inline-block; background:#6C5CE7; color:#fff; border-radius:8px;
              padding:2px 11px; font-weight:700; margin-right:10px;}
 .step-title {font-size:1.25rem; font-weight:700;}
-
 .best-card {border-radius:16px; padding:1.1rem 1.4rem;
-            background:linear-gradient(135deg, rgba(184,132,90,.25), rgba(30,21,16,.95));
-            border:1px solid var(--accent); margin-bottom:.6rem;}
-.best-card .label {font-size:.72rem; letter-spacing:.08em; color:var(--accent-hover); font-weight:600;}
+            background:linear-gradient(135deg, rgba(108,92,231,.20), rgba(0,184,148,.20));
+            border:2px solid black; margin-bottom:.6rem;}
+.best-card .label {font-size:.72rem; letter-spacing:.08em; opacity:.75; font-weight:600;}
 .best-card .name {font-size:1.7rem; font-weight:800; margin:.15rem 0;}
-.best-card .note {color: var(--text-body);}
-
-/* Bordered containers (A / B / C / D sections) */
-[data-testid="stVerticalBlockBorderWrapper"] {
-  border-color: var(--border) !important;
-  border-radius: 16px !important;
-  background: var(--surface);
-}
-
-/* Buttons */
-.stButton > button[kind="primary"] {
-  background: var(--accent); border: 1px solid var(--accent); color: var(--bg); font-weight: 600;
-}
-.stButton > button[kind="primary"]:hover {
-  background: var(--accent-hover); border-color: var(--accent-hover); color: var(--bg);
-}
-.stButton > button[kind="primary"]:active {
-  background: var(--accent-active); border-color: var(--accent-active);
-}
-
-/* Captions / secondary text */
-[data-testid="stCaptionContainer"] {color: var(--text-muted);}
+.best-card .note {opacity:.8;}
 </style>
 <div class="hero">
-  <h1>🎯 Make the <span class="accent">Best Decision</span> in Minutes</h1>
+  <h1>🎯 Make the Best Decision in Minutes</h1>
   <p>Define the problem, enter your data, apply the decision technique(s) you choose, and compare the results.</p>
 </div>
 """,
@@ -160,24 +106,18 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label):
     p_low = round(1.0 - p_high, 6)
     lines = [
         "digraph G {",
-        f'  graph [rankdir=LR, bgcolor="transparent", nodesep=0.35, ranksep=1.0];',
-        f'  node [fontname="Helvetica", fontsize=11, style=filled, fontcolor="{TEXT_HEADING}", color="{TEXT_MUTED}"];',
-        f'  edge [fontname="Helvetica", fontsize=10, fontcolor="{TEXT_BODY}", color="{TEXT_MUTED}"];',
-        f'  D [label="{esc(root_label)}", shape=square, fillcolor="{ACCENT}", fontcolor="{BG}", color="{ACCENT_HOVER}"];',
+        '  graph [rankdir=LR, bgcolor="white", nodesep=0.35, ranksep=1.0];',
+        '  node [fontname="Helvetica", fontsize=11, style=filled, fontcolor="black", color="#555555"];',
+        '  edge [fontname="Helvetica", fontsize=10, fontcolor="black", color="#555555"];',
+        f'  D [label="{esc(root_label)}", shape=square, fillcolor="#FFE08A"];',
     ]
     for i, name in enumerate(alts):
         net = p_high * highs[i] + p_low * lows[i] - costs[i]
-        if name == best:
-            fill, font, border = ACCENT_HOVER, BG, ACCENT_HOVER
-        else:
-            fill, font, border = BORDER, TEXT_HEADING, TEXT_MUTED
-        lines.append(
-            f'  A{i} [label="{esc(name)}\\nNet EV = {net:g}", shape=ellipse, '
-            f'fillcolor="{fill}", fontcolor="{font}", color="{border}"];'
-        )
+        fill = "#B7F0C1" if name == best else "#DCD6FF"
+        lines.append(f'  A{i} [label="{esc(name)}\\nNet EV = {net:g}", shape=ellipse, fillcolor="{fill}"];')
         lines.append(f'  D -> A{i} [label="cost {costs[i]:g}"];')
-        lines.append(f'  H{i} [label="High demand\\nreturn {highs[i]:g}", shape=box, fillcolor="{SURFACE}"];')
-        lines.append(f'  L{i} [label="Low demand\\nreturn {lows[i]:g}", shape=box, fillcolor="{SURFACE}"];')
+        lines.append(f'  H{i} [label="High demand\\nreturn {highs[i]:g}", shape=box, fillcolor="#FFFFFF"];')
+        lines.append(f'  L{i} [label="Low demand\\nreturn {lows[i]:g}", shape=box, fillcolor="#FFFFFF"];')
         lines.append(f'  A{i} -> H{i} [label="p = {p_high:g}"];')
         lines.append(f'  A{i} -> L{i} [label="p = {p_low:g}"];')
     lines.append("}")
@@ -443,17 +383,14 @@ if state:
         if m_res is not None:
             with res_tabs[pos]:
                 st.dataframe(m_res["results_df"], hide_index=True)
-                st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"], color=ACCENT)
+                st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"])
                 st.info(m_res["explanation"])
             pos += 1
 
         if t_res is not None:
             with res_tabs[pos]:
                 st.dataframe(t_res["results_df"], hide_index=True)
-                st.bar_chart(
-                    t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]],
-                    color=[ACCENT_HOVER, ACCENT_ACTIVE],
-                )
+                st.bar_chart(t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]])
                 st.markdown("**Decision tree diagram**")
                 t_alts, t_costs, t_highs, t_lows, t_p, t_root = state["tree_inputs"]
                 st.graphviz_chart(
