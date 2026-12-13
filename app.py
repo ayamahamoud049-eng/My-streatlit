@@ -414,6 +414,7 @@ COMMON_CSS = """
     border-radius: 12px !important;
 }
 [data-testid="stAlert"] p,
+[data-testid="stAlert"] li,
 [data-testid="stAlert"] div,
 [data-testid="stAlert"] span,
 [data-testid="stAlert"] a {
@@ -499,17 +500,6 @@ def build_matrix_steps_df(m_res, matrix_inputs_tuple):
     alts, scores, weights, types = matrix_inputs_tuple
     alt_idx = {a: i for i, a in enumerate(alts)}
 
-    norm_scores = {}
-    for crit, vals in scores.items():
-        ctype = types.get(crit, "benefit")
-        if ctype == "cost":
-            pos_vals = [v for v in vals if v > 0]
-            min_v = min(pos_vals) if pos_vals else 0.0
-            norm_scores[crit] = [(min_v / v if v > 0 else 0.0) for v in vals]
-        else:
-            max_v = max(vals) if vals else 0.0
-            norm_scores[crit] = [(v / max_v if max_v > 0 else 0.0) for v in vals]
-
     steps_col = []
     for _, row in df.iterrows():
         alt = row["Alternative"]
@@ -520,8 +510,13 @@ def build_matrix_steps_df(m_res, matrix_inputs_tuple):
         terms = []
         for crit, w in weights.items():
             raw_v = scores[crit][idx]
-            norm_v = norm_scores[crit][idx]
-            terms.append(f"{crit}: {w:g} × ({raw_v:g} norm={norm_v:.2f}) = {w * norm_v:.2f}")
+            ctype = types.get(crit, "benefit")
+            eff_v = -raw_v if ctype == "cost" else raw_v
+            w_val = eff_v * w
+            if ctype == "cost":
+                terms.append(f"{crit} (cost): (-{raw_v:g}) × {w:g} = {w_val:g}")
+            else:
+                terms.append(f"{crit} (benefit): {raw_v:g} × {w:g} = {w_val:g}")
         total_v = float(row["Total Score"])
         steps_col.append(" + ".join(terms) + f" → Total = {total_v:g}")
 
@@ -614,53 +609,65 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label, is_dark=T
 
 
 def format_matrix_summary(m_res):
-    top_row = m_res["results_df"].sort_values("Rank").iloc[0]
-    n_alts = len(m_res["results_df"])
-    return (
-        f"In the Decision Matrix across {n_alts} alternatives, "
-        f"'{top_row['Alternative']}' ranks #1 with a total score of {float(top_row['Total Score']):g}."
-    )
+    df = m_res["results_df"].sort_values("Rank")
+    n_alts = len(df)
+    lines = [f"**Decision Matrix ranking across {n_alts} alternatives:**\n"]
+    for _, row in df.iterrows():
+        lines.append(
+            f"{int(row['Rank'])}. **{row['Alternative']}** — Total Score = **{float(row['Total Score']):g}**"
+        )
+    return "\n".join(lines)
 
 
 def format_tree_summary(t_res, tree_data):
-    top_row = t_res["results_df"].sort_values("Rank").iloc[0]
-    n_alts = len(t_res["results_df"])
+    df = t_res["results_df"].sort_values("Rank")
+    n_alts = len(df)
     p_high = tree_data[4] if tree_data else 0.0
     p_low = round(1.0 - p_high, 6)
-    exp_ret = float(top_row["Expected Return"])
-    net_ev = float(top_row["Net EV"])
-    return (
-        f"In the Decision Tree across {n_alts} alternatives (high demand p={p_high:g}, low demand p={p_low:g}), "
-        f"'{top_row['Alternative']}' achieves the highest Net EV of {net_ev:g} (Expected Return = {exp_ret:g})."
-    )
+    lines = [
+        f"**Decision Tree ranking across {n_alts} alternatives** (High demand p = {p_high:g}, Low demand p = {p_low:g}):\n"
+    ]
+    for _, row in df.iterrows():
+        lines.append(
+            f"{int(row['Rank'])}. **{row['Alternative']}** — Net EV = **{float(row['Net EV']):g}** (Expected Return = {float(row['Expected Return']):g})"
+        )
+    return "\n".join(lines)
 
 
 def format_comparison_summary(m_res, t_res, cmp_res):
-    m_best = cmp_res["matrix_best"]
-    t_best = cmp_res["tree_best"]
-    m_score = float(m_res["best_score"])
-    t_net_ev = float(t_res["best_net_ev"])
-    if cmp_res["agreed"]:
-        return (
-            f"Both techniques agree on '{m_best}' as the top alternative "
-            f"(Decision Matrix score = {m_score:g}, Decision Tree Net EV = {t_net_ev:g})."
+    m_df = m_res["results_df"].sort_values("Rank")
+    t_df = t_res["results_df"].sort_values("Rank")
+
+    header = (
+        f"**Both techniques agree on '{cmp_res['matrix_best']}' as #1.**"
+        if cmp_res["agreed"]
+        else f"**Top choice differs:** Decision Matrix → **'{cmp_res['matrix_best']}'** vs. Decision Tree → **'{cmp_res['tree_best']}'**."
+    )
+
+    lines = [header, "", "**Decision Matrix Ranking:**"]
+    for _, r in m_df.iterrows():
+        lines.append(
+            f"{int(r['Rank'])}. **{r['Alternative']}** — Total Score = {float(r['Total Score']):g}"
         )
-    return (
-        f"The two techniques point to different top alternatives: Decision Matrix recommends "
-        f"'{m_best}' (score = {m_score:g}), while Decision Tree recommends '{t_best}' (Net EV = {t_net_ev:g})."
-    )
+
+    lines.extend(["", "**Decision Tree Ranking:**"])
+    for _, r in t_df.iterrows():
+        lines.append(
+            f"{int(r['Rank'])}. **{r['Alternative']}** — Net EV = {float(r['Net EV']):g} (Expected Return = {float(r['Expected Return']):g})"
+        )
+
+    return "\n".join(lines)
 
 
-def matrix_inputs(alts, use_default=False, preset_gen=0):
-    st.caption(
-        "Each row is a criterion (e.g. Price, Quality, Time, Risk). Weight = importance. "
-        "Type: 'benefit' = higher is better, 'cost' = lower is better (use it for Risk or Cost). "
-        "Add or delete rows as you need."
-    )
+def _make_initial_matrix_df(alts, use_default):
     rows = []
     if use_default:
         for crit in D["criteria_weights"]:
-            row = {"Criterion": crit, "Type": D["criteria_types"][crit], "Weight": D["criteria_weights"][crit]}
+            row = {
+                "Criterion": crit,
+                "Type": D["criteria_types"][crit],
+                "Weight": D["criteria_weights"][crit],
+            }
             defaults = D["criteria_scores"][crit]
             for i, a in enumerate(alts):
                 row[a] = default_at(defaults, i)
@@ -670,16 +677,81 @@ def matrix_inputs(alts, use_default=False, preset_gen=0):
         for a in alts:
             row[a] = 0.0
         rows.append(row)
+    return pd.DataFrame(rows)
 
-    return st.data_editor(
-        pd.DataFrame(rows),
+
+def matrix_inputs(alts, use_default=False, preset_gen=0):
+    st.caption(
+        "Each row is a criterion (e.g. Price, Quality, Time, Risk). Weight = importance. "
+        "Type: 'benefit' = higher is better, 'cost' = lower is better (use it for Risk or Cost). "
+        "Use the buttons below the table to add or remove criteria anytime."
+    )
+
+    if "matrix_table_gen" not in st.session_state:
+        st.session_state["matrix_table_gen"] = 0
+
+    sig = (preset_gen, tuple(alts), use_default)
+    if st.session_state.get("matrix_base_sig") != sig:
+        st.session_state["matrix_base_df"] = _make_initial_matrix_df(alts, use_default)
+        st.session_state["matrix_base_sig"] = sig
+        st.session_state["matrix_table_gen"] += 1
+
+    base_df = st.session_state["matrix_base_df"]
+    editor_key = f"matrix_{preset_gen}_{st.session_state['matrix_table_gen']}_" + "|".join(alts)
+
+    edited_df = st.data_editor(
+        base_df,
         num_rows="dynamic",
-        key=f"matrix_{preset_gen}_" + "|".join(alts),
+        key=editor_key,
+        use_container_width=True,
         column_config={
             "Type": st.column_config.SelectboxColumn("Type", options=["benefit", "cost"], required=True),
             "Weight": st.column_config.NumberColumn("Weight", min_value=0.0),
         },
     )
+
+    add_col, sel_col, del_col = st.columns([1.4, 3.2, 1.6])
+    with add_col:
+        if st.button("➕ Add Criterion", key=f"add_crit_{editor_key}", type="secondary", use_container_width=True):
+            new_row = {"Criterion": "", "Type": "benefit", "Weight": 0.0}
+            for a in alts:
+                new_row[a] = 0.0
+            st.session_state["matrix_base_df"] = pd.concat(
+                [edited_df.reset_index(drop=True), pd.DataFrame([new_row])],
+                ignore_index=True,
+            )
+            st.session_state["matrix_table_gen"] += 1
+            st.rerun()
+
+    row_labels = []
+    for idx, r in edited_df.reset_index(drop=True).iterrows():
+        c_name = "" if pd.isna(r["Criterion"]) else str(r["Criterion"]).strip()
+        row_labels.append(f"Row {idx + 1}: {c_name if c_name else '(Unnamed criterion)'}")
+
+    with sel_col:
+        selected_idx = st.selectbox(
+            "Select criterion to remove",
+            options=list(range(len(row_labels))),
+            format_func=lambda i: row_labels[i] if i < len(row_labels) else "",
+            key=f"sel_crit_{editor_key}",
+            label_visibility="collapsed",
+            disabled=len(row_labels) <= 1,
+        )
+
+    with del_col:
+        if st.button(
+            "🗑️ Remove Criterion",
+            key=f"del_crit_{editor_key}",
+            type="secondary",
+            use_container_width=True,
+            disabled=len(row_labels) <= 1,
+        ):
+            updated = edited_df.reset_index(drop=True).drop(index=selected_idx).reset_index(drop=True)
+            st.session_state["matrix_base_df"] = updated
+            st.session_state["matrix_table_gen"] += 1
+            st.rerun()
+
+    return edited_df
 
 
 def tree_inputs(alts, use_default=False, preset_gen=0):
@@ -746,6 +818,7 @@ def clear_all_inputs():
     st.session_state["n_alts_input"] = 2
     for idx in range(8):
         st.session_state[f"alt_{idx}"] = ""
+    st.session_state.pop("matrix_base_sig", None)
     st.session_state.pop("dss", None)
 
 
@@ -757,6 +830,7 @@ def load_default_inputs():
     st.session_state["n_alts_input"] = len(DEFAULT_ALTS)
     for idx in range(8):
         st.session_state[f"alt_{idx}"] = DEFAULT_ALTS[idx] if idx < len(DEFAULT_ALTS) else ""
+    st.session_state.pop("matrix_base_sig", None)
     st.session_state.pop("dss", None)
 
 
@@ -1018,8 +1092,8 @@ if state:
         if m_res is not None:
             with res_tabs[pos]:
                 st.caption(
-                    "Step-by-step formula: Total Score = Σ [ Weight × Normalized Score ] "
-                    "(benefit: score / max; cost: min / score)."
+                    "Step-by-step formula: Total Score = Σ [ Effective Score × Weight ] "
+                    "(benefit: +score; cost: −score)."
                 )
                 matrix_steps_df = build_matrix_steps_df(m_res, state.get("matrix_inputs"))
                 st.dataframe(matrix_steps_df, hide_index=True, use_container_width=True)
