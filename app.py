@@ -22,14 +22,22 @@ RESERVED_NAMES = {"criterion", "type", "weight"}
 if "theme_mode" not in st.session_state:
     st.session_state["theme_mode"] = "dark"
 
-top_left, top_right = st.columns([6, 1.5])
-with top_right:
-    is_light = st.toggle(
-        "☀️ Light Mode" if st.session_state["theme_mode"] == "dark" else "🌙 Dark Mode",
-        value=(st.session_state["theme_mode"] == "light"),
-        key="theme_toggle",
+
+def toggle_theme_mode():
+    st.session_state["theme_mode"] = (
+        "light" if st.session_state["theme_mode"] == "dark" else "dark"
     )
-    st.session_state["theme_mode"] = "light" if is_light else "dark"
+
+
+top_left, top_right = st.columns([5.8, 1.7])
+with top_right:
+    st.button(
+        "☀️ Light Mode" if st.session_state["theme_mode"] == "dark" else "🌙 Dark Mode",
+        key="theme_mode_btn",
+        type="secondary",
+        use_container_width=True,
+        on_click=toggle_theme_mode,
+    )
 
 IS_DARK = st.session_state["theme_mode"] == "dark"
 
@@ -74,9 +82,28 @@ if IS_DARK:
         color: #e2e8f0 !important;
         font-weight: 600 !important;
     }
+
+    /* Bordered theme switcher button (Dark Mode) */
+    .st-key-theme_mode_btn button {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+        color: #f8fafc !important;
+        border: 2px solid #38bdf8 !important;
+        border-radius: 12px !important;
+        padding: 0.45rem 0.9rem !important;
+        font-weight: 700 !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(56, 189, 248, 0.25) !important;
+        transition: all 0.2s ease !important;
+    }
+    .st-key-theme_mode_btn button:hover {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%) !important;
+        border-color: #7dd3fc !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+
     [data-testid="stVerticalBlockBorderWrapper"] {
         background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(10, 16, 30, 0.96)) !important;
-        border: 1px solid rgba(148, 163, 184, 0.22) !important;
+        border: 1px solid rgba(148, 163, 184, 0.24) !important;
         border-radius: 16px !important;
         padding: 0.45rem 0.55rem;
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
@@ -151,12 +178,12 @@ if IS_DARK:
     .best-card .note { color: #e2e8f0 !important; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
     div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
         background-color: #0f172a !important;
-        border: 1px solid rgba(148, 163, 184, 0.3) !important;
+        border: 1px solid rgba(148, 163, 184, 0.34) !important;
         border-radius: 10px !important;
         transition: all 0.2s ease !important;
     }
     div[data-baseweb="input"] > div:hover, div[data-baseweb="select"] > div:hover {
-        border-color: rgba(56, 189, 248, 0.55) !important;
+        border-color: rgba(56, 189, 248, 0.65) !important;
     }
     div[data-baseweb="input"] input, div[data-baseweb="select"] span, div[data-baseweb="select"] div {
         color: #ffffff !important;
@@ -168,7 +195,7 @@ if IS_DARK:
     }
     [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
         background-color: #1e293b !important; color: #f8fafc !important;
-        border-color: rgba(148, 163, 184, 0.25) !important;
+        border-color: rgba(148, 163, 184, 0.3) !important;
     }
     button[data-baseweb="tab"] { color: #cbd5e1 !important; font-weight: 600 !important; }
     button[data-baseweb="tab"][aria-selected="true"] {
@@ -176,11 +203,19 @@ if IS_DARK:
     }
     [data-testid="stProgress"] p { color: #f1f5f9 !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
     .stButton > button[kind="secondary"] {
-        background-color: #1e293b !important; color: #f8fafc !important;
-        border: 1px solid rgba(148, 163, 184, 0.35) !important; border-radius: 10px !important; font-weight: 600 !important;
+        background-color: #162033 !important;
+        color: #f8fafc !important;
+        border: 1.5px solid rgba(148, 163, 184, 0.48) !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28) !important;
+        transition: all 0.2s ease !important;
     }
     .stButton > button[kind="secondary"]:hover {
-        border-color: #38bdf8 !important; color: #bae6fd !important;
+        background-color: #1e293b !important;
+        border-color: #38bdf8 !important;
+        color: #7dd3fc !important;
+        transform: translateY(-1px);
     }
     </style>
     """
@@ -221,12 +256,31 @@ else:
     [data-testid="stSlider"] p,
     [data-testid="stToggle"] label,
     [data-testid="stToggle"] p {
-        color: #1e293b !important;
-        font-weight: 600 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
     }
+
+    /* Bordered theme switcher button (Light Mode) */
+    .st-key-theme_mode_btn button {
+        background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%) !important;
+        color: #0f172a !important;
+        border: 2px solid #4f46e5 !important;
+        border-radius: 12px !important;
+        padding: 0.45rem 0.9rem !important;
+        font-weight: 700 !important;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.16) !important;
+        transition: all 0.2s ease !important;
+    }
+    .st-key-theme_mode_btn button:hover {
+        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%) !important;
+        border-color: #3730a3 !important;
+        color: #1e1b4b !important;
+        transform: translateY(-1px);
+    }
+
     [data-testid="stVerticalBlockBorderWrapper"] {
         background: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
+        border: 1.5px solid #cbd5e1 !important;
         border-radius: 16px !important;
         padding: 0.45rem 0.55rem;
         box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
@@ -235,7 +289,7 @@ else:
         border-radius: 14px;
         padding: 1rem 1.15rem;
         background: #f8fafc;
-        border: 1px solid #cbd5e1;
+        border: 1.5px solid #cbd5e1;
         margin-bottom: 0.75rem;
         transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
@@ -272,7 +326,7 @@ else:
             radial-gradient(circle at 18% 50%, rgba(14, 165, 233, 0.14), transparent 45%),
             radial-gradient(circle at 82% 45%, rgba(139, 92, 246, 0.14), transparent 48%),
             linear-gradient(125deg, #ffffff 0%, #f0f9ff 52%, #f5f3ff 100%);
-        border: 1px solid #bae6fd;
+        border: 1.5px solid #bae6fd;
         box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
     }
     .hero h1 { margin: 0 0 0.35rem 0; font-size: 2rem; font-weight: 800; color: #0f172a !important; }
@@ -288,7 +342,7 @@ else:
         background:
             radial-gradient(circle at 92% 20%, rgba(139, 92, 246, 0.14), transparent 45%),
             linear-gradient(135deg, #e0f2fe, #ede9fe);
-        border: 1px solid #8b5cf6;
+        border: 1.5px solid #8b5cf6;
         box-shadow: 0 8px 20px rgba(124, 58, 237, 0.10);
         margin-bottom: 0.75rem; transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
@@ -298,7 +352,7 @@ else:
     .best-card .note { color: #334155 !important; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
     div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
         background-color: #ffffff !important;
-        border: 1px solid #cbd5e1 !important;
+        border: 1.5px solid #94a3b8 !important;
         border-radius: 10px !important;
         transition: all 0.2s ease !important;
     }
@@ -315,7 +369,7 @@ else:
     }
     [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
         background-color: #f1f5f9 !important; color: #0f172a !important;
-        border-color: #cbd5e1 !important;
+        border-color: #94a3b8 !important;
     }
     button[data-baseweb="tab"] { color: #475569 !important; font-weight: 600 !important; }
     button[data-baseweb="tab"][aria-selected="true"] {
@@ -323,11 +377,19 @@ else:
     }
     [data-testid="stProgress"] p { color: #0f172a !important; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
     .stButton > button[kind="secondary"] {
-        background-color: #ffffff !important; color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important; border-radius: 10px !important; font-weight: 600 !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #64748b !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+        transition: all 0.2s ease !important;
     }
     .stButton > button[kind="secondary"]:hover {
-        border-color: #0284c7 !important; color: #0284c7 !important;
+        background-color: #f0f9ff !important;
+        border-color: #0284c7 !important;
+        color: #0369a1 !important;
+        transform: translateY(-1px);
     }
     </style>
     """
@@ -337,18 +399,18 @@ COMMON_CSS = """
 .stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #06b6d4 0%, #6366f1 55%, #9333ea 100%) !important;
     color: #ffffff !important;
-    border: none !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
-    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.32);
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
     transition: all 0.2s ease !important;
 }
-.stButton > button[kind="primary"]:hover { filter: brightness(1.08); }
+.stButton > button[kind="primary"]:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .stButton > button[kind="primary"]:disabled { opacity: 0.45 !important; color: #cbd5e1 !important; }
 
 [data-testid="stAlert"] {
     background-color: #f8fafc !important;
-    border: 1px solid #94a3b8 !important;
+    border: 1.5px solid #94a3b8 !important;
     border-radius: 12px !important;
 }
 [data-testid="stAlert"] p,
@@ -662,7 +724,7 @@ def tree_inputs(alts, use_default=False, preset_gen=0):
 
 # ------------------------------------------------------ Clear & Default handlers
 if "data_mode" not in st.session_state:
-    st.session_state["data_mode"] = "blank"  # starts blank on first load
+    st.session_state["data_mode"] = "blank"
 if "preset_gen" not in st.session_state:
     st.session_state["preset_gen"] = 0
 if "company_input" not in st.session_state:
