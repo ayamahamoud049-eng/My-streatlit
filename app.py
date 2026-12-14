@@ -18,7 +18,392 @@ DO_NOTHING = "Do Nothing"  # evaluated in the Decision Tree only
 DEFAULT_ROOT_LABEL = "Decision"  # fixed text of the root box in the tree diagram
 RESERVED_NAMES = {"criterion", "type", "weight"}
 
-# ---------------------------------------------------------------- theme state
+# ---------------------------------------------------------------- translations
+LANG_OPTIONS = ["en", "ar", "es", "fr", "zh"]
+LANG_LABELS = {
+    "en": "English  |  EN",
+    "ar": "العربية  |  AR",
+    "es": "Español  |  ES",
+    "fr": "Français  |  FR",
+    "zh": "中文  |  ZH",
+}
+
+TRANSLATIONS = {
+    "en": {
+        "language_label": "Language",
+        "light_mode": "☀️ Light Mode",
+        "dark_mode": "🌙 Dark Mode",
+        "hero_title": "🎯 Make the Best Decision in Minutes",
+        "hero_subtitle": "Define the problem, enter your data, apply the decision technique(s) you choose, and compare the results.",
+        "step_a_title": "Problem Definition",
+        "step_a_sub": "Who is deciding, what is the problem, and what are the options?",
+        "clear_btn": "🗑️ Clear",
+        "default_btn": "📥 Default",
+        "company_label": "Company / Organization",
+        "company_ph": "Enter company or organization name",
+        "problem_label": "Problem to solve",
+        "problem_ph": "Enter the decision problem",
+        "n_alts_label": "Number of alternatives",
+        "alt_label": "Alternative {i}",
+        "alt_ph": "Enter Alternative {i} name",
+        "err_empty_alts": "Enter a name for every alternative (or click 'Default' to load sample data).",
+        "err_dup_alts": "Alternative names must not be duplicated.",
+        "err_reserved_alts": "Alternative names cannot be 'Criterion', 'Type' or 'Weight'.",
+        "step_c_title": "Apply Decision Techniques",
+        "step_c_sub": "Choose how to solve the problem: Decision Matrix, Decision Tree, or both (to compare them).",
+        "matrix_name": "Decision Matrix",
+        "matrix_desc": "Scores each alternative against weighted criteria (benefit / cost) and ranks them by total weighted score.",
+        "matrix_pill": "Criteria-Based Scoring",
+        "tree_name": "Decision Tree",
+        "tree_desc": "Uses probabilities, costs and returns to compute the Expected Return and Net EV (expected return − cost) of each alternative.",
+        "tree_pill": "Probability & EV Analysis",
+        "warn_no_tech": "Select at least one technique.",
+        "calculate_btn": "Calculate",
+        "step_b_title": "Data Input",
+        "step_b_sub": "Enter the data for the technique(s) you selected in Part C. You can change any number and press Calculate again.",
+        "tab_matrix_input": "Criteria & scores (Decision Matrix)",
+        "tab_tree_input": "Costs, returns & probability (Decision Tree)",
+        "info_tick_tech": "Tick at least one technique in Part C to enter its data.",
+        "matrix_caption": "Each row is a criterion (e.g. Price, Quality, Time, Risk). Weight = importance. Type: 'benefit' = higher is better, 'cost' = lower is better (use it for Risk or Cost). Use the buttons below the table to add or remove criteria anytime.",
+        "add_crit_btn": "➕ Add Criterion",
+        "remove_crit_btn": "🗑️ Remove Criterion",
+        "remove_crit_sel": "Select criterion to remove",
+        "row_label": "Row {idx}: {name}",
+        "unnamed_crit": "(Unnamed criterion)",
+        "tree_caption": "For each alternative: its cost and the expected return if demand is high or low.",
+        "add_do_nothing": "Add the '{name}' option (Decision Tree only)",
+        "do_nothing_help": "This option is evaluated in the Decision Tree only. It is not part of the Decision Matrix.",
+        "prob_high_label": "Probability of high demand",
+        "prob_low_caption": "Probability of low demand = {p_low:.2f}",
+        "step_d_title": "Results & Recommendation",
+        "warn_stale_inputs": "You changed the inputs or the techniques. Press Calculate to refresh the results.",
+        "default_org": "Organization",
+        "default_prob_title": "Decision Problem",
+        "rec_label": "RECOMMENDED DECISION",
+        "rec_both_agree": "Both techniques agree on this alternative.",
+        "rec_matrix_suggests": "DECISION MATRIX SUGGESTS",
+        "rec_tree_suggests": "DECISION TREE SUGGESTS",
+        "rec_score_note": "Total score {score}",
+        "rec_ev_note": "Net EV {ev}",
+        "rec_matrix_note": "Based on the Decision Matrix · total score {score}",
+        "rec_tree_note": "Based on the Decision Tree · Net EV {ev}",
+        "ranking_header": "Ranking of alternatives",
+        "tab_comparison": "Comparison",
+        "matrix_formula_cap": "Step-by-step formula: Total Score = Σ [ Effective Score × Weight ] (benefit: +score; cost: −score).",
+        "tree_formula_cap": "Step-by-step formulas: Expected Return = (P_high × High Return) + (P_low × Low Return)  |  Net EV = Expected Return − Cost.",
+        "tree_diagram_header": "Decision tree diagram",
+        "only_tree_cap": "{alts}: evaluated in the Decision Tree only, so it has no Decision Matrix rank.",
+        "diff_note_cap": "Differences are normal: the Decision Matrix relies on criterion weights and scores, whereas the Decision Tree relies on probabilities, returns, and cost (Net EV).",
+        "matrix_sum_header": "**Decision Matrix ranking across {n} alternatives:**",
+        "matrix_sum_item": "{rank}. **{alt}** — Total Score = **{score}**",
+        "tree_sum_header": "**Decision Tree ranking across {n} alternatives** (High demand p = {p_high}, Low demand p = {p_low}):",
+        "tree_sum_item": "{rank}. **{alt}** — Net EV = **{ev}** (Expected Return = {exp_ret})",
+        "cmp_agree": "**Both techniques agree on '{best}' as #1.**",
+        "cmp_disagree": "**Top choice differs:** Decision Matrix → **'{m_best}'** vs. Decision Tree → **'{t_best}'**.",
+        "cmp_matrix_hdr": "**Decision Matrix Ranking:**",
+        "cmp_tree_hdr": "**Decision Tree Ranking:**",
+    },
+    "ar": {
+        "language_label": "اللغة",
+        "light_mode": "☀️ الوضع النهاري",
+        "dark_mode": "🌙 الوضع الليلي",
+        "hero_title": "🎯 اتخذ أفضل قرار في دقائق",
+        "hero_subtitle": "حدّد المشكلة، أدخل بياناتك، طبّق أسلوب أو أساليب اتخاذ القرار التي تختارها، وقارن النتائج.",
+        "step_a_title": "تعريف المشكلة",
+        "step_a_sub": "من صاحب القرار؟ ما المشكلة؟ وما هي البدائل المتاحة؟",
+        "clear_btn": "🗑️ مسح",
+        "default_btn": "📥 افتراضي",
+        "company_label": "الشركة / المؤسسة",
+        "company_ph": "أدخل اسم الشركة أو المؤسسة",
+        "problem_label": "المشكلة المراد حلها",
+        "problem_ph": "أدخل مشكلة القرار",
+        "n_alts_label": "عدد البدائل",
+        "alt_label": "البديل {i}",
+        "alt_ph": "أدخل اسم البديل {i}",
+        "err_empty_alts": "أدخل اسماً لكل بديل (أو اضغط على 'افتراضي' لتحميل بيانات نموذجية).",
+        "err_dup_alts": "يجب ألا تكون أسماء البدائل مكررة.",
+        "err_reserved_alts": "لا يمكن تسمية البدائل بـ 'Criterion' أو 'Type' أو 'Weight'.",
+        "step_c_title": "تطبيق أساليب اتخاذ القرار",
+        "step_c_sub": "اختر طريقة الحل: مصفوفة القرار، شجرة القرار، أو كلاهما للمقارنة بينهما.",
+        "matrix_name": "مصفوفة القرار (Decision Matrix)",
+        "matrix_desc": "تقيّم كل بديل وفق معايير بأوزان مختلفة (منفعة / تكلفة) وترتّبها حسب المجموع المرجّح.",
+        "matrix_pill": "تقييم قائم على المعايير",
+        "tree_name": "شجرة القرار (Decision Tree)",
+        "tree_desc": "تستخدم الاحتمالات والتكاليف والعوائد لحساب العائد المتوقع وصافي القيمة المتوقعة (Net EV) لكل بديل.",
+        "tree_pill": "تحليل الاحتمالات والقيمة المتوقعة",
+        "warn_no_tech": "اختر أسلوباً واحداً على الأقل.",
+        "calculate_btn": "احسب",
+        "step_b_title": "إدخال البيانات",
+        "step_b_sub": "أدخل بيانات الأسلوب أو الأساليب التي اخترتها في القسم C. يمكنك تعديل أي رقم والضغط على احسب مرة أخرى.",
+        "tab_matrix_input": "المعايير والدرجات (مصفوفة القرار)",
+        "tab_tree_input": "التكاليف والعوائد والاحتمال (شجرة القرار)",
+        "info_tick_tech": "حدّد أسلوباً واحداً على الأقل في القسم C لإدخال بياناته.",
+        "matrix_caption": "كل صف يمثل معياراً (مثل السعر، الجودة، الوقت، المخاطر). الوزن = الأهمية. النوع: 'benefit' = الأعلى أفضل، 'cost' = الأقل أفضل. استخدم الأزرار أسفل الجدول لإضافة أو حذف المعايير.",
+        "add_crit_btn": "➕ إضافة معيار",
+        "remove_crit_btn": "🗑️ حذف معيار",
+        "remove_crit_sel": "اختر معياراً لحذفه",
+        "row_label": "الصف {idx}: {name}",
+        "unnamed_crit": "(معيار بدون اسم)",
+        "tree_caption": "لكل بديل: تكلفته والعائد المتوقع في حال ارتفاع الطلب أو انخفاضه.",
+        "add_do_nothing": "إضافة خيار '{name}' (لشجرة القرار فقط)",
+        "do_nothing_help": "يتم تقييم هذا الخيار في شجرة القرار فقط ولا يدخل ضمن مصفوفة القرار.",
+        "prob_high_label": "احتمال ارتفاع الطلب",
+        "prob_low_caption": "احتمال انخفاض الطلب = {p_low:.2f}",
+        "step_d_title": "النتائج والتوصية",
+        "warn_stale_inputs": "قمت بتغيير المدخلات أو الأساليب. اضغط على احسب لتحديث النتائج.",
+        "default_org": "المؤسسة",
+        "default_prob_title": "مشكلة القرار",
+        "rec_label": "القرار الموصى به",
+        "rec_both_agree": "كلتا الطريقتين متفقتان على هذا البديل.",
+        "rec_matrix_suggests": "توصية مصفوفة القرار",
+        "rec_tree_suggests": "توصية شجرة القرار",
+        "rec_score_note": "المجموع {score}",
+        "rec_ev_note": "صافي القيمة المتوقعة {ev}",
+        "rec_matrix_note": "بناءً على مصفوفة القرار · المجموع {score}",
+        "rec_tree_note": "بناءً على شجرة القرار · صافي القيمة المتوقعة {ev}",
+        "ranking_header": "ترتيب البدائل",
+        "tab_comparison": "المقارنة",
+        "matrix_formula_cap": "معادلة الخطوات: المجموع = Σ [ القيمة الفعّالة × الوزن ] (منفعة: +درجة؛ تكلفة: −درجة).",
+        "tree_formula_cap": "معادلات الخطوات: العائد المتوقع = (احتمال مرتفع × عائد مرتفع) + (احتمال منخفض × عائد منخفض) | صافي القيمة = العائد المتوقع − التكلفة.",
+        "tree_diagram_header": "مخطط شجرة القرار",
+        "only_tree_cap": "{alts}: تم تقييمه في شجرة القرار فقط، لذلك ليس له ترتيب في مصفوفة القرار.",
+        "diff_note_cap": "الاختلاف طبيعي: مصفوفة القرار تعتمد على أوزان المعايير ودرجاتها، بينما شجرة القرار تعتمد على الاحتمالات والعوائد والتكلفة.",
+        "matrix_sum_header": "**ترتيب مصفوفة القرار عبر {n} بدائل:**",
+        "matrix_sum_item": "{rank}. **{alt}** — المجموع = **{score}**",
+        "tree_sum_header": "**ترتيب شجرة القرار عبر {n} بدائل** (احتمال مرتفع = {p_high}، احتمال منخفض = {p_low}):",
+        "tree_sum_item": "{rank}. **{alt}** — صافي القيمة = **{ev}** (العائد المتوقع = {exp_ret})",
+        "cmp_agree": "**كلتا الطريقتين متفقتان على '{best}' في المركز الأول.**",
+        "cmp_disagree": "**اختلاف الخيار الأول:** مصفوفة القرار ← **'{m_best}'** مقابل شجرة القرار ← **'{t_best}'**.",
+        "cmp_matrix_hdr": "**ترتيب مصفوفة القرار:**",
+        "cmp_tree_hdr": "**ترتيب شجرة القرار:**",
+    },
+    "es": {
+        "language_label": "Idioma",
+        "light_mode": "☀️ Modo Claro",
+        "dark_mode": "🌙 Modo Oscuro",
+        "hero_title": "🎯 Toma la Mejor Decisión en Minutos",
+        "hero_subtitle": "Define el problema, ingresa tus datos, aplica la(s) técnica(s) de decisión y compara los resultados.",
+        "step_a_title": "Definición del Problema",
+        "step_a_sub": "¿Quién decide, cuál es el problema y cuáles son las opciones?",
+        "clear_btn": "🗑️ Limpiar",
+        "default_btn": "📥 Por defecto",
+        "company_label": "Empresa / Organización",
+        "company_ph": "Ingresa el nombre de la empresa u organización",
+        "problem_label": "Problema a resolver",
+        "problem_ph": "Ingresa el problema de decisión",
+        "n_alts_label": "Número de alternativas",
+        "alt_label": "Alternativa {i}",
+        "alt_ph": "Ingresa el nombre de la Alternativa {i}",
+        "err_empty_alts": "Ingresa un nombre para cada alternativa (o haz clic en 'Por defecto' para cargar datos de ejemplo).",
+        "err_dup_alts": "Los nombres de las alternativas no deben repetirse.",
+        "err_reserved_alts": "Los nombres no pueden ser 'Criterion', 'Type' ni 'Weight'.",
+        "step_c_title": "Aplicar Técnicas de Decisión",
+        "step_c_sub": "Elige cómo resolver el problema: Matriz de Decisión, Árbol de Decisión o ambos para compararlos.",
+        "matrix_name": "Matriz de Decisión",
+        "matrix_desc": "Evalúa cada alternativa según criterios ponderados (beneficio / costo) y las ordena por puntuación total.",
+        "matrix_pill": "Puntuación por Criterios",
+        "tree_name": "Árbol de Decisión",
+        "tree_desc": "Usa probabilidades, costos y retornos para calcular el Retorno Esperado y el VE Neto (Net EV) de cada alternativa.",
+        "tree_pill": "Análisis de Probabilidad y VE",
+        "warn_no_tech": "Selecciona al menos una técnica.",
+        "calculate_btn": "Calcular",
+        "step_b_title": "Entrada de Datos",
+        "step_b_sub": "Ingresa los datos de la(s) técnica(s) seleccionada(s) en la Parte C. Puedes cambiar valores y volver a Calcular.",
+        "tab_matrix_input": "Criterios y puntuaciones (Matriz de Decisión)",
+        "tab_tree_input": "Costos, retornos y probabilidad (Árbol de Decisión)",
+        "info_tick_tech": "Marca al menos una técnica en la Parte C para ingresar sus datos.",
+        "matrix_caption": "Cada fila es un criterio (p. ej. Precio, Calidad, Tiempo, Riesgo). Peso = importancia. Tipo: 'benefit' = mayor es mejor, 'cost' = menor es mejor.",
+        "add_crit_btn": "➕ Agregar Criterio",
+        "remove_crit_btn": "🗑️ Eliminar Criterio",
+        "remove_crit_sel": "Selecciona un criterio para eliminar",
+        "row_label": "Fila {idx}: {name}",
+        "unnamed_crit": "(Criterio sin nombre)",
+        "tree_caption": "Para cada alternativa: su costo y el retorno esperado si la demanda es alta o baja.",
+        "add_do_nothing": "Agregar opción '{name}' (solo Árbol de Decisión)",
+        "do_nothing_help": "Esta opción se evalúa solo en el Árbol de Decisión, no en la Matriz de Decisión.",
+        "prob_high_label": "Probabilidad de demanda alta",
+        "prob_low_caption": "Probabilidad de demanda baja = {p_low:.2f}",
+        "step_d_title": "Resultados y Recomendación",
+        "warn_stale_inputs": "Cambiaste las entradas o las técnicas. Presiona Calcular para actualizar los resultados.",
+        "default_org": "Organización",
+        "default_prob_title": "Problema de Decisión",
+        "rec_label": "DECISIÓN RECOMENDADA",
+        "rec_both_agree": "Ambas técnicas coinciden en esta alternativa.",
+        "rec_matrix_suggests": "LA MATRIZ DE DECISIÓN SUGIERE",
+        "rec_tree_suggests": "EL ÁRBOL DE DECISIÓN SUGIERE",
+        "rec_score_note": "Puntuación total {score}",
+        "rec_ev_note": "VE Neto {ev}",
+        "rec_matrix_note": "Según la Matriz de Decisión · puntuación total {score}",
+        "rec_tree_note": "Según el Árbol de Decisión · VE Neto {ev}",
+        "ranking_header": "Clasificación de alternativas",
+        "tab_comparison": "Comparación",
+        "matrix_formula_cap": "Fórmula paso a paso: Puntuación Total = Σ [ Valor Efectivo × Peso ] (benefit: +valor; cost: −valor).",
+        "tree_formula_cap": "Fórmulas paso a paso: Retorno Esperado = (P_alta × Retorno Alto) + (P_baja × Retorno Bajo)  |  VE Neto = Retorno Esperado − Costo.",
+        "tree_diagram_header": "Diagrama del árbol de decisión",
+        "only_tree_cap": "{alts}: evaluado solo en el Árbol de Decisión, por lo que no tiene rango en la Matriz.",
+        "diff_note_cap": "Las diferencias son normales: la Matriz usa pesos y puntuaciones, mientras que el Árbol usa probabilidades, retornos y costo.",
+        "matrix_sum_header": "**Clasificación en Matriz de Decisión ({n} alternativas):**",
+        "matrix_sum_item": "{rank}. **{alt}** — Puntuación Total = **{score}**",
+        "tree_sum_header": "**Clasificación en Árbol de Decisión ({n} alternativas)** (demanda alta p = {p_high}, baja p = {p_low}):",
+        "tree_sum_item": "{rank}. **{alt}** — VE Neto = **{ev}** (Retorno Esperado = {exp_ret})",
+        "cmp_agree": "**Ambas técnicas coinciden en '{best}' como #1.**",
+        "cmp_disagree": "**La mejor opción difiere:** Matriz → **'{m_best}'** vs. Árbol → **'{t_best}'**.",
+        "cmp_matrix_hdr": "**Clasificación de Matriz de Decisión:**",
+        "cmp_tree_hdr": "**Clasificación de Árbol de Decisión:**",
+    },
+    "fr": {
+        "language_label": "Langue",
+        "light_mode": "☀️ Mode Clair",
+        "dark_mode": "🌙 Mode Sombre",
+        "hero_title": "🎯 Prenez la Meilleure Décision en Quelques Minutes",
+        "hero_subtitle": "Définissez le problème, saisissez vos données, appliquez la ou les méthodes de décision et comparez les résultats.",
+        "step_a_title": "Définition du Problème",
+        "step_a_sub": "Qui décide, quel est le problème et quelles sont les options ?",
+        "clear_btn": "🗑️ Effacer",
+        "default_btn": "📥 Par défaut",
+        "company_label": "Entreprise / Organisation",
+        "company_ph": "Entrez le nom de l'entreprise ou de l'organisation",
+        "problem_label": "Problème à résoudre",
+        "problem_ph": "Entrez le problème de décision",
+        "n_alts_label": "Nombre d'alternatives",
+        "alt_label": "Alternative {i}",
+        "alt_ph": "Entrez le nom de l'Alternative {i}",
+        "err_empty_alts": "Entrez un nom pour chaque alternative (ou cliquez sur 'Par défaut' pour charger des données exemples).",
+        "err_dup_alts": "Les noms des alternatives ne doivent pas être en double.",
+        "err_reserved_alts": "Les noms ne peuvent pas être 'Criterion', 'Type' ou 'Weight'.",
+        "step_c_title": "Appliquer les Méthodes de Décision",
+        "step_c_sub": "Choisissez comment résoudre le problème : Matrice de Décision, Arbre de Décision ou les deux pour comparer.",
+        "matrix_name": "Matrice de Décision",
+        "matrix_desc": "Évalue chaque alternative selon des critères pondérés (bénéfice / coût) et les classe selon le score total.",
+        "matrix_pill": "Score par Critères",
+        "tree_name": "Arbre de Décision",
+        "tree_desc": "Utilise probabilités, coûts et gains pour calculer le Gain Attendu et la VAN / Net EV de chaque alternative.",
+        "tree_pill": "Analyse Probabilités & EV",
+        "warn_no_tech": "Sélectionnez au moins une méthode.",
+        "calculate_btn": "Calculer",
+        "step_b_title": "Saisie des Données",
+        "step_b_sub": "Saisissez les données de la ou des méthodes choisies en Partie C. Vous pouvez modifier les valeurs et recalculer.",
+        "tab_matrix_input": "Critères et scores (Matrice de Décision)",
+        "tab_tree_input": "Coûts, gains et probabilité (Arbre de Décision)",
+        "info_tick_tech": "Cochez au moins une méthode en Partie C pour saisir ses données.",
+        "matrix_caption": "Chaque ligne est un critère (ex. Prix, Qualité, Temps, Risque). Poids = importance. Type : 'benefit' = plus élevé est mieux, 'cost' = plus faible est mieux.",
+        "add_crit_btn": "➕ Ajouter un Critère",
+        "remove_crit_btn": "🗑️ Supprimer un Critère",
+        "remove_crit_sel": "Sélectionnez un critère à supprimer",
+        "row_label": "Ligne {idx} : {name}",
+        "unnamed_crit": "(Critère sans nom)",
+        "tree_caption": "Pour chaque alternative : son coût et le gain attendu si la demande est forte ou faible.",
+        "add_do_nothing": "Ajouter l'option '{name}' (Arbre de Décision uniquement)",
+        "do_nothing_help": "Cette option est évaluée uniquement dans l'Arbre de Décision, pas dans la Matrice.",
+        "prob_high_label": "Probabilité de forte demande",
+        "prob_low_caption": "Probabilité de faible demande = {p_low:.2f}",
+        "step_d_title": "Résultats et Recommandation",
+        "warn_stale_inputs": "Vous avez modifié les entrées ou les méthodes. Cliquez sur Calculer pour actualiser les résultats.",
+        "default_org": "Organisation",
+        "default_prob_title": "Problème de Décision",
+        "rec_label": "DÉCISION RECOMMANDÉE",
+        "rec_both_agree": "Les deux méthodes s'accordent sur cette alternative.",
+        "rec_matrix_suggests": "LA MATRICE DE DÉCISION SUGGÈRE",
+        "rec_tree_suggests": "L'ARBRE DE DÉCISION SUGGÈRE",
+        "rec_score_note": "Score total {score}",
+        "rec_ev_note": "Net EV {ev}",
+        "rec_matrix_note": "Selon la Matrice de Décision · score total {score}",
+        "rec_tree_note": "Selon l'Arbre de Décision · Net EV {ev}",
+        "ranking_header": "Classement des alternatives",
+        "tab_comparison": "Comparaison",
+        "matrix_formula_cap": "Formule étape par étape : Score Total = Σ [ Valeur Effective × Poids ] (benefit : +score ; cost : −score).",
+        "tree_formula_cap": "Formules étape par étape : Gain Attendu = (P_haute × Gain Haut) + (P_basse × Gain Bas)  |  Net EV = Gain Attendu − Coût.",
+        "tree_diagram_header": "Diagramme de l'arbre de décision",
+        "only_tree_cap": "{alts} : évalué uniquement dans l'Arbre de Décision, sans rang dans la Matrice.",
+        "diff_note_cap": "Les écarts sont normaux : la Matrice repose sur les critères et poids, tandis que l'Arbre repose sur les probabilités, gains et coûts.",
+        "matrix_sum_header": "**Classement Matrice de Décision ({n} alternatives) :**",
+        "matrix_sum_item": "{rank}. **{alt}** — Score Total = **{score}**",
+        "tree_sum_header": "**Classement Arbre de Décision ({n} alternatives)** (demande haute p = {p_high}, basse p = {p_low}) :",
+        "tree_sum_item": "{rank}. **{alt}** — Net EV = **{ev}** (Gain Attendu = {exp_ret})",
+        "cmp_agree": "**Les deux méthodes s'accordent sur '{best}' en #1.**",
+        "cmp_disagree": "**Le premier choix diffère :** Matrice → **'{m_best}'** vs. Arbre → **'{t_best}'**.",
+        "cmp_matrix_hdr": "**Classement Matrice de Décision :**",
+        "cmp_tree_hdr": "**Classement Arbre de Décision :**",
+    },
+    "zh": {
+        "language_label": "语言",
+        "light_mode": "☀️ 浅色模式",
+        "dark_mode": "🌙 深色模式",
+        "hero_title": "🎯 几分钟内做出最佳决策",
+        "hero_subtitle": "定义问题、输入数据、选择决策方法并对比分析结果。",
+        "step_a_title": "问题定义",
+        "step_a_sub": "谁在做决策？面临什么问题？有哪些可选方案？",
+        "clear_btn": "🗑️ 清空",
+        "default_btn": "📥 默认示例",
+        "company_label": "公司 / 组织",
+        "company_ph": "输入公司或组织名称",
+        "problem_label": "待解决的问题",
+        "problem_ph": "输入决策问题",
+        "n_alts_label": "备选方案数量",
+        "alt_label": "方案 {i}",
+        "alt_ph": "输入方案 {i} 名称",
+        "err_empty_alts": "请为每个备选方案输入名称（或点击“默认示例”加载样例数据）。",
+        "err_dup_alts": "备选方案名称不能重复。",
+        "err_reserved_alts": "方案名称不能为 'Criterion'、'Type' 或 'Weight'。",
+        "step_c_title": "选择决策方法",
+        "step_c_sub": "选择求解方式：决策矩阵、决策树，或两者兼用以进行对比。",
+        "matrix_name": "决策矩阵 (Decision Matrix)",
+        "matrix_desc": "按加权准则（效益 / 成本）对各方案打分，并按总分排序。",
+        "matrix_pill": "多准则加权评分",
+        "tree_name": "决策树 (Decision Tree)",
+        "tree_desc": "结合概率、成本与收益计算各方案的期望收益与净期望值（Net EV）。",
+        "tree_pill": "概率与期望值分析",
+        "warn_no_tech": "请至少选择一种方法。",
+        "calculate_btn": "计算",
+        "step_b_title": "数据输入",
+        "step_b_sub": "输入 C 部分所选方法的数据。随时修改数值后再次点击“计算”。",
+        "tab_matrix_input": "准则与得分（决策矩阵）",
+        "tab_tree_input": "成本、收益与概率（决策树）",
+        "info_tick_tech": "请在 C 部分至少勾选一种方法以输入数据。",
+        "matrix_caption": "每一行为一个准则（如价格、质量、时间、风险）。权重 = 重要程度。类型：'benefit' 越高越好，'cost' 越低越好。可随时在表格下方添加或删除准则。",
+        "add_crit_btn": "➕ 添加准则",
+        "remove_crit_btn": "🗑️ 删除准则",
+        "remove_crit_sel": "选择要删除的准则",
+        "row_label": "第 {idx} 行：{name}",
+        "unnamed_crit": "（未命名准则）",
+        "tree_caption": "为每个方案输入成本，以及高需求与低需求下的预期收益。",
+        "add_do_nothing": "添加“{name}”选项（仅用于决策树）",
+        "do_nothing_help": "该选项仅在决策树中评估，不包含在决策矩阵中。",
+        "prob_high_label": "高需求概率",
+        "prob_low_caption": "低需求概率 = {p_low:.2f}",
+        "step_d_title": "结果与建议",
+        "warn_stale_inputs": "输入或方法已更改，请点击“计算”刷新结果。",
+        "default_org": "组织",
+        "default_prob_title": "决策问题",
+        "rec_label": "推荐决策",
+        "rec_both_agree": "两种方法均推荐该方案。",
+        "rec_matrix_suggests": "决策矩阵建议",
+        "rec_tree_suggests": "决策树建议",
+        "rec_score_note": "总分 {score}",
+        "rec_ev_note": "净期望值 {ev}",
+        "rec_matrix_note": "基于决策矩阵 · 总分 {score}",
+        "rec_tree_note": "基于决策树 · 净期望值 {ev}",
+        "ranking_header": "方案排名",
+        "tab_comparison": "对比分析",
+        "matrix_formula_cap": "计算步骤公式：总分 = Σ [ 有效得分 × 权重 ]（benefit：+得分；cost：−得分）。",
+        "tree_formula_cap": "计算步骤公式：期望收益 = (高需求概率 × 高需求收益) + (低需求概率 × 低需求收益)  |  净期望值 = 期望收益 − 成本。",
+        "tree_diagram_header": "决策树结构图",
+        "only_tree_cap": "{alts}：仅在决策树中评估，因此无决策矩阵排名。",
+        "diff_note_cap": "结果差异属于正常现象：决策矩阵侧重准则权重与得分，决策树侧重概率、收益与成本（Net EV）。",
+        "matrix_sum_header": "**决策矩阵排名（共 {n} 个方案）：**",
+        "matrix_sum_item": "{rank}. **{alt}** — 总分 = **{score}**",
+        "tree_sum_header": "**决策树排名（共 {n} 个方案）**（高需求 p = {p_high}，低需求 p = {p_low}）：",
+        "tree_sum_item": "{rank}. **{alt}** — 净期望值 = **{ev}**（期望收益 = {exp_ret}）",
+        "cmp_agree": "**两种方法一致推选“{best}”为第 1 名。**",
+        "cmp_disagree": "**首选方案不同：** 决策矩阵 → **“{m_best}”** vs. 决策树 → **“{t_best}”**。",
+        "cmp_matrix_hdr": "**决策矩阵排名：**",
+        "cmp_tree_hdr": "**决策树排名：**",
+    },
+}
+
+# ---------------------------------------------------------------- session state init
+if "lang_code" not in st.session_state:
+    st.session_state["lang_code"] = "en"
 if "theme_mode" not in st.session_state:
     st.session_state["theme_mode"] = "dark"
 
@@ -29,10 +414,27 @@ def toggle_theme_mode():
     )
 
 
-top_left, top_right = st.columns([5.8, 1.7])
+top_left, top_mid, top_right = st.columns([4.3, 1.6, 1.6])
+with top_mid:
+    selected_lang = st.selectbox(
+        TRANSLATIONS[st.session_state["lang_code"]]["language_label"],
+        options=LANG_OPTIONS,
+        index=LANG_OPTIONS.index(st.session_state["lang_code"]),
+        format_func=lambda code: LANG_LABELS[code],
+        key="lang_selector",
+        label_visibility="collapsed",
+    )
+    st.session_state["lang_code"] = selected_lang
+
+LANG = st.session_state["lang_code"]
+T = TRANSLATIONS[LANG]
+IS_RTL = LANG == "ar"
+DIR_ATTR = "rtl" if IS_RTL else "ltr"
+TEXT_ALIGN = "right" if IS_RTL else "left"
+
 with top_right:
     st.button(
-        "☀️ Light Mode" if st.session_state["theme_mode"] == "dark" else "🌙 Dark Mode",
+        T["light_mode"] if st.session_state["theme_mode"] == "dark" else T["dark_mode"],
         key="theme_mode_btn",
         type="secondary",
         use_container_width=True,
@@ -83,7 +485,6 @@ if IS_DARK:
         font-weight: 600 !important;
     }
 
-    /* Bordered theme switcher button (Dark Mode) */
     .st-key-theme_mode_btn button {
         background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
         color: #f8fafc !important;
@@ -157,7 +558,7 @@ if IS_DARK:
     .step-badge {
         display: inline-block; background: linear-gradient(135deg, #06b6d4, #6366f1);
         color: #ffffff !important; border-radius: 8px; padding: 2px 11px; font-weight: 700;
-        margin-right: 10px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        margin-inline-end: 10px; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
     }
     .step-title { font-size: 1.22rem; font-weight: 700; color: #ffffff !important; }
     .best-card {
@@ -177,7 +578,6 @@ if IS_DARK:
     .best-card .name { font-size: 1.65rem; font-weight: 800; margin: 0.2rem 0; color: #ffffff !important; }
     .best-card .note { color: #e2e8f0 !important; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 
-    /* Flexible Result Table (Dark Mode) */
     .flex-table-wrap {
         width: 100%;
         overflow-x: auto;
@@ -197,7 +597,6 @@ if IS_DARK:
         background: #131c31;
         color: #7dd3fc;
         font-weight: 700;
-        text-align: left;
         padding: 0.65rem 0.85rem;
         border-bottom: 1.5px solid rgba(148, 163, 184, 0.28);
         white-space: nowrap;
@@ -209,46 +608,82 @@ if IS_DARK:
         color: #f8fafc;
         font-variant-numeric: tabular-nums;
     }
-    .flex-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-    .flex-table tbody tr:hover td {
-        background: rgba(56, 189, 248, 0.06);
-    }
-    .flex-steps-cell {
-        line-height: 1.55;
-        min-width: 240px;
-    }
-    .flex-step-line {
-        display: block;
-        padding: 1px 0;
-    }
+    .flex-table tbody tr:last-child td { border-bottom: none; }
+    .flex-table tbody tr:hover td { background: rgba(56, 189, 248, 0.06); }
+    .flex-steps-cell { line-height: 1.55; min-width: 240px; }
+    .flex-step-line { display: block; padding: 1px 0; }
     .flex-step-total {
-        display: block;
-        margin-top: 4px;
-        padding-top: 4px;
+        display: block; margin-top: 4px; padding-top: 4px;
         border-top: 1px dashed rgba(125, 211, 252, 0.35);
-        font-weight: 800;
-        color: #38bdf8;
+        font-weight: 800; color: #38bdf8;
     }
 
-    div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] [data-baseweb="input"],
+    div[data-baseweb="select"] input {
         background-color: #0f172a !important;
-        border: 1px solid rgba(148, 163, 184, 0.34) !important;
-        border-radius: 10px !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+    }
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] > div {
+        border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38) !important;
         transition: all 0.2s ease !important;
     }
-    div[data-baseweb="input"] > div:hover, div[data-baseweb="select"] > div:hover {
-        border-color: rgba(56, 189, 248, 0.65) !important;
+    div[data-baseweb="input"] > div:hover,
+    div[data-baseweb="select"] > div:hover,
+    div[data-baseweb="select"] > div:focus-within {
+        border-color: #38bdf8 !important;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22) !important;
     }
-    div[data-baseweb="input"] input, div[data-baseweb="select"] span, div[data-baseweb="select"] div {
+    div[data-baseweb="input"] input,
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div,
+    div[data-baseweb="select"] svg {
         color: #ffffff !important;
+        fill: #e2e8f0 !important;
         -webkit-text-fill-color: #ffffff !important;
     }
     div[data-baseweb="input"] input::placeholder {
         color: #64748b !important;
         -webkit-text-fill-color: #64748b !important;
     }
+
+    /* Dropdown / listbox in Dark mode */
+    [data-testid="stSelectboxVirtualDropdown"],
+    div[role="listbox"],
+    ul[role="listbox"] {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.48) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65) !important;
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"],
+    div[role="listbox"] [role="option"] {
+        background-color: transparent !important;
+        color: #f1f5f9 !important;
+        -webkit-text-fill-color: #f1f5f9 !important;
+        padding: 0.55rem 0.85rem !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover,
+    div[role="listbox"] [role="option"]:hover {
+        background-color: rgba(56, 189, 248, 0.16) !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [aria-selected="true"],
+    div[role="listbox"] [aria-selected="true"] {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(99, 102, 241, 0.28)) !important;
+        color: #7dd3fc !important;
+        -webkit-text-fill-color: #7dd3fc !important;
+        font-weight: 700 !important;
+    }
+
     [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
         background-color: #1e293b !important; color: #f8fafc !important;
         border-color: rgba(148, 163, 184, 0.3) !important;
@@ -316,7 +751,6 @@ else:
         font-weight: 700 !important;
     }
 
-    /* Bordered theme switcher button (Light Mode) */
     .st-key-theme_mode_btn button {
         background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%) !important;
         color: #0f172a !important;
@@ -390,7 +824,7 @@ else:
     .step-badge {
         display: inline-block; background: linear-gradient(135deg, #0284c7, #6366f1);
         color: #ffffff !important; border-radius: 8px; padding: 2px 11px; font-weight: 700;
-        margin-right: 10px; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.25);
+        margin-inline-end: 10px; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.25);
     }
     .step-title { font-size: 1.22rem; font-weight: 700; color: #0f172a !important; }
     .best-card {
@@ -407,7 +841,6 @@ else:
     .best-card .name { font-size: 1.65rem; font-weight: 800; margin: 0.2rem 0; color: #0f172a !important; }
     .best-card .note { color: #334155 !important; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 
-    /* Flexible Result Table (Light Mode) */
     .flex-table-wrap {
         width: 100%;
         overflow-x: auto;
@@ -427,7 +860,6 @@ else:
         background: #f1f5f9;
         color: #0369a1;
         font-weight: 800;
-        text-align: left;
         padding: 0.65rem 0.85rem;
         border-bottom: 1.5px solid #cbd5e1;
         white-space: nowrap;
@@ -439,46 +871,82 @@ else:
         color: #0f172a;
         font-variant-numeric: tabular-nums;
     }
-    .flex-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-    .flex-table tbody tr:hover td {
-        background: #f8fafc;
-    }
-    .flex-steps-cell {
-        line-height: 1.55;
-        min-width: 240px;
-    }
-    .flex-step-line {
-        display: block;
-        padding: 1px 0;
-    }
+    .flex-table tbody tr:last-child td { border-bottom: none; }
+    .flex-table tbody tr:hover td { background: #f8fafc; }
+    .flex-steps-cell { line-height: 1.55; min-width: 240px; }
+    .flex-step-line { display: block; padding: 1px 0; }
     .flex-step-total {
-        display: block;
-        margin-top: 4px;
-        padding-top: 4px;
+        display: block; margin-top: 4px; padding-top: 4px;
         border-top: 1px dashed #94a3b8;
-        font-weight: 800;
-        color: #0369a1;
+        font-weight: 800; color: #0369a1;
     }
 
-    div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="select"] [data-baseweb="input"],
+    div[data-baseweb="select"] input {
         background-color: #ffffff !important;
-        border: 1.5px solid #94a3b8 !important;
-        border-radius: 10px !important;
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+    }
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] > div {
+        border: 1.5px solid #64748b !important;
+        border-radius: 12px !important;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
         transition: all 0.2s ease !important;
     }
-    div[data-baseweb="input"] > div:hover, div[data-baseweb="select"] > div:hover {
+    div[data-baseweb="input"] > div:hover,
+    div[data-baseweb="select"] > div:hover,
+    div[data-baseweb="select"] > div:focus-within {
         border-color: #0284c7 !important;
+        box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16) !important;
     }
-    div[data-baseweb="input"] input, div[data-baseweb="select"] span, div[data-baseweb="select"] div {
+    div[data-baseweb="input"] input,
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] div,
+    div[data-baseweb="select"] svg {
         color: #0f172a !important;
+        fill: #334155 !important;
         -webkit-text-fill-color: #0f172a !important;
     }
     div[data-baseweb="input"] input::placeholder {
         color: #94a3b8 !important;
         -webkit-text-fill-color: #94a3b8 !important;
     }
+
+    /* Dropdown / listbox in Light mode */
+    [data-testid="stSelectboxVirtualDropdown"],
+    div[role="listbox"],
+    ul[role="listbox"] {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #94a3b8 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"],
+    div[role="listbox"] [role="option"] {
+        background-color: transparent !important;
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+        padding: 0.55rem 0.85rem !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover,
+    div[role="listbox"] [role="option"]:hover {
+        background-color: #f0f9ff !important;
+        color: #0369a1 !important;
+        -webkit-text-fill-color: #0369a1 !important;
+    }
+    [data-testid="stSelectboxVirtualDropdown"] [aria-selected="true"],
+    div[role="listbox"] [aria-selected="true"] {
+        background-color: #e0f2fe !important;
+        color: #0369a1 !important;
+        -webkit-text-fill-color: #0369a1 !important;
+        font-weight: 700 !important;
+    }
+
     [data-testid="stNumberInputStepDown"], [data-testid="stNumberInputStepUp"] {
         background-color: #f1f5f9 !important; color: #0f172a !important;
         border-color: #94a3b8 !important;
@@ -506,9 +974,42 @@ else:
     </style>
     """
 
-COMMON_CSS = """
+DIR_CSS = f"""
 <style>
-.stButton > button[kind="primary"] {
+[data-testid="stAppViewContainer"] .main .block-container {{
+    direction: {DIR_ATTR};
+    text-align: {TEXT_ALIGN};
+}}
+.flex-table thead th, .flex-table tbody td {{
+    text-align: {TEXT_ALIGN};
+}}
+.st-key-lang_selector [data-baseweb="select"] > div {{
+    direction: {DIR_ATTR} !important;
+    text-align: {TEXT_ALIGN} !important;
+    padding-inline: 0.75rem !important;
+    min-height: 42px !important;
+}}
+.st-key-lang_selector [data-baseweb="select"] [data-baseweb="input"],
+.st-key-lang_selector [data-baseweb="select"] [data-baseweb="input"] > div,
+.st-key-lang_selector [data-baseweb="select"] input {{
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}}
+.st-key-lang_selector [data-baseweb="select"] span,
+.st-key-lang_selector [data-baseweb="select"] input,
+[data-testid="stSelectboxVirtualDropdown"] [role="option"],
+div[role="listbox"] [role="option"] {{
+    direction: {DIR_ATTR} !important;
+    text-align: {TEXT_ALIGN} !important;
+    unicode-bidi: isolate !important;
+}}
+</style>
+"""
+
+COMMON_CSS = f"""
+<style>
+.stButton > button[kind="primary"] {{
     background: linear-gradient(135deg, #06b6d4 0%, #6366f1 55%, #9333ea 100%) !important;
     color: #ffffff !important;
     border: 1.5px solid rgba(255, 255, 255, 0.25) !important;
@@ -516,36 +1017,36 @@ COMMON_CSS = """
     font-weight: 700 !important;
     box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
     transition: all 0.2s ease !important;
-}
-.stButton > button[kind="primary"]:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.stButton > button[kind="primary"]:disabled { opacity: 0.45 !important; color: #cbd5e1 !important; }
+}}
+.stButton > button[kind="primary"]:hover {{ filter: brightness(1.08); transform: translateY(-1px); }}
+.stButton > button[kind="primary"]:disabled {{ opacity: 0.45 !important; color: #cbd5e1 !important; }}
 
-[data-testid="stAlert"] {
+[data-testid="stAlert"] {{
     background-color: #f8fafc !important;
     border: 1.5px solid #94a3b8 !important;
     border-radius: 12px !important;
-}
+}}
 [data-testid="stAlert"] p,
 [data-testid="stAlert"] li,
 [data-testid="stAlert"] div,
 [data-testid="stAlert"] span,
-[data-testid="stAlert"] a {
+[data-testid="stAlert"] a {{
     color: #000000 !important;
     -webkit-text-fill-color: #000000 !important;
     font-weight: 600 !important;
-}
-[data-testid="stAlert"] svg {
+}}
+[data-testid="stAlert"] svg {{
     fill: #0f172a !important;
     color: #0f172a !important;
-}
+}}
 </style>
-<div class="hero">
-  <h1>🎯 Make the Best Decision in Minutes</h1>
-  <p>Define the problem, enter your data, apply the decision technique(s) you choose, and compare the results.</p>
+<div class="hero" dir="{DIR_ATTR}">
+  <h1>{html.escape(T["hero_title"])}</h1>
+  <p>{html.escape(T["hero_subtitle"])}</p>
 </div>
 """
 
-st.markdown(THEME_CSS + COMMON_CSS, unsafe_allow_html=True)
+st.markdown(THEME_CSS + DIR_CSS + COMMON_CSS, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- helpers
@@ -555,7 +1056,8 @@ def default_at(values, i):
 
 def step_header(letter, title, subtitle=""):
     st.markdown(
-        f'<span class="step-badge">{letter}</span><span class="step-title">{title}</span>',
+        f'<span class="step-badge" dir="{DIR_ATTR}">{html.escape(letter)}</span>'
+        f'<span class="step-title" dir="{DIR_ATTR}">{html.escape(title)}</span>',
         unsafe_allow_html=True,
     )
     if subtitle:
@@ -564,7 +1066,7 @@ def step_header(letter, title, subtitle=""):
 
 def best_card(label, name, note=""):
     return (
-        f'<div class="best-card"><div class="label">{html.escape(label)}</div>'
+        f'<div class="best-card" dir="{DIR_ATTR}"><div class="label">{html.escape(label)}</div>'
         f'<div class="name">🏆 {html.escape(str(name))}</div>'
         f'<div class="note">{html.escape(note)}</div></div>'
     )
@@ -574,7 +1076,7 @@ def technique_card(variant, title, desc, pill_text):
     card_cls = "tech-card-matrix" if variant == "matrix" else "tech-card-tree"
     pill_cls = "tech-pill-matrix" if variant == "matrix" else "tech-pill-tree"
     return (
-        f'<div class="tech-card {card_cls}">'
+        f'<div class="tech-card {card_cls}" dir="{DIR_ATTR}">'
         f'<div class="tech-card-title">{html.escape(title)}</div>'
         f'<p class="tech-card-desc">{html.escape(desc)}</p>'
         f'<span class="{pill_cls}">{html.escape(pill_text)}</span>'
@@ -582,9 +1084,7 @@ def technique_card(variant, title, desc, pill_text):
     )
 
 
-def render_flex_table(df, multiline_cols=None):
-    """Renders a fully flexible HTML table that expands vertically without scrollbars
-    and displays each step on its own line inside the same cell."""
+def render_flex_table(df, multiline_cols=None, dir_attr="ltr"):
     multiline_cols = set(multiline_cols or [])
     headers = "".join(f"<th>{html.escape(str(col))}</th>" for col in df.columns)
     body_rows = []
@@ -606,7 +1106,7 @@ def render_flex_table(df, multiline_cols=None):
         body_rows.append(f"<tr>{''.join(cells)}</tr>")
 
     table_html = (
-        '<div class="flex-table-wrap">'
+        f'<div class="flex-table-wrap" dir="{dir_attr}">'
         '<table class="flex-table">'
         f"<thead><tr>{headers}</tr></thead>"
         f"<tbody>{''.join(body_rows)}</tbody>"
@@ -755,52 +1255,78 @@ def build_tree_dot(alts, costs, highs, lows, p_high, best, root_label, is_dark=T
     return "\n".join(lines)
 
 
-def format_matrix_summary(m_res):
+def format_matrix_summary(m_res, t_dict):
     df = m_res["results_df"].sort_values("Rank")
     n_alts = len(df)
-    lines = [f"**Decision Matrix ranking across {n_alts} alternatives:**\n"]
+    lines = [t_dict["matrix_sum_header"].format(n=n_alts), ""]
     for _, row in df.iterrows():
         lines.append(
-            f"{int(row['Rank'])}. **{row['Alternative']}** — Total Score = **{float(row['Total Score']):g}**"
+            t_dict["matrix_sum_item"].format(
+                rank=int(row["Rank"]),
+                alt=row["Alternative"],
+                score=f"{float(row['Total Score']):g}",
+            )
         )
     return "\n".join(lines)
 
 
-def format_tree_summary(t_res, tree_data):
+def format_tree_summary(t_res, tree_data, t_dict):
     df = t_res["results_df"].sort_values("Rank")
     n_alts = len(df)
     p_high = tree_data[4] if tree_data else 0.0
     p_low = round(1.0 - p_high, 6)
     lines = [
-        f"**Decision Tree ranking across {n_alts} alternatives** (High demand p = {p_high:g}, Low demand p = {p_low:g}):\n"
+        t_dict["tree_sum_header"].format(
+            n=n_alts,
+            p_high=f"{p_high:g}",
+            p_low=f"{p_low:g}",
+        ),
+        "",
     ]
     for _, row in df.iterrows():
         lines.append(
-            f"{int(row['Rank'])}. **{row['Alternative']}** — Net EV = **{float(row['Net EV']):g}** (Expected Return = {float(row['Expected Return']):g})"
+            t_dict["tree_sum_item"].format(
+                rank=int(row["Rank"]),
+                alt=row["Alternative"],
+                ev=f"{float(row['Net EV']):g}",
+                exp_ret=f"{float(row['Expected Return']):g}",
+            )
         )
     return "\n".join(lines)
 
 
-def format_comparison_summary(m_res, t_res, cmp_res):
+def format_comparison_summary(m_res, t_res, cmp_res, t_dict):
     m_df = m_res["results_df"].sort_values("Rank")
     t_df = t_res["results_df"].sort_values("Rank")
 
     header = (
-        f"**Both techniques agree on '{cmp_res['matrix_best']}' as #1.**"
+        t_dict["cmp_agree"].format(best=cmp_res["matrix_best"])
         if cmp_res["agreed"]
-        else f"**Top choice differs:** Decision Matrix → **'{cmp_res['matrix_best']}'** vs. Decision Tree → **'{cmp_res['tree_best']}'**."
+        else t_dict["cmp_disagree"].format(
+            m_best=cmp_res["matrix_best"],
+            t_best=cmp_res["tree_best"],
+        )
     )
 
-    lines = [header, "", "**Decision Matrix Ranking:**"]
+    lines = [header, "", t_dict["cmp_matrix_hdr"]]
     for _, r in m_df.iterrows():
         lines.append(
-            f"{int(r['Rank'])}. **{r['Alternative']}** — Total Score = {float(r['Total Score']):g}"
+            t_dict["matrix_sum_item"].format(
+                rank=int(r["Rank"]),
+                alt=r["Alternative"],
+                score=f"{float(r['Total Score']):g}",
+            )
         )
 
-    lines.extend(["", "**Decision Tree Ranking:**"])
+    lines.extend(["", t_dict["cmp_tree_hdr"]])
     for _, r in t_df.iterrows():
         lines.append(
-            f"{int(r['Rank'])}. **{r['Alternative']}** — Net EV = {float(r['Net EV']):g} (Expected Return = {float(r['Expected Return']):g})"
+            t_dict["tree_sum_item"].format(
+                rank=int(r["Rank"]),
+                alt=r["Alternative"],
+                ev=f"{float(r['Net EV']):g}",
+                exp_ret=f"{float(r['Expected Return']):g}",
+            )
         )
 
     return "\n".join(lines)
@@ -827,12 +1353,8 @@ def _make_initial_matrix_df(alts, use_default):
     return pd.DataFrame(rows)
 
 
-def matrix_inputs(alts, use_default=False, preset_gen=0):
-    st.caption(
-        "Each row is a criterion (e.g. Price, Quality, Time, Risk). Weight = importance. "
-        "Type: 'benefit' = higher is better, 'cost' = lower is better (use it for Risk or Cost). "
-        "Use the buttons below the table to add or remove criteria anytime."
-    )
+def matrix_inputs(alts, use_default=False, preset_gen=0, t_dict=TRANSLATIONS["en"]):
+    st.caption(t_dict["matrix_caption"])
 
     if "matrix_table_gen" not in st.session_state:
         st.session_state["matrix_table_gen"] = 0
@@ -861,7 +1383,12 @@ def matrix_inputs(alts, use_default=False, preset_gen=0):
 
     add_col, sel_col, del_col = st.columns([1.4, 3.2, 1.6])
     with add_col:
-        if st.button("➕ Add Criterion", key=f"add_crit_{editor_key}", type="secondary", use_container_width=True):
+        if st.button(
+            t_dict["add_crit_btn"],
+            key=f"add_crit_{editor_key}",
+            type="secondary",
+            use_container_width=True,
+        ):
             new_row = {"Criterion": "", "Type": "benefit", "Weight": 0.0}
             for a in alts:
                 new_row[a] = 0.0
@@ -875,11 +1402,12 @@ def matrix_inputs(alts, use_default=False, preset_gen=0):
     row_labels = []
     for idx, r in edited_df.reset_index(drop=True).iterrows():
         c_name = "" if pd.isna(r["Criterion"]) else str(r["Criterion"]).strip()
-        row_labels.append(f"Row {idx + 1}: {c_name if c_name else '(Unnamed criterion)'}")
+        display_name = c_name if c_name else t_dict["unnamed_crit"]
+        row_labels.append(t_dict["row_label"].format(idx=idx + 1, name=display_name))
 
     with sel_col:
         selected_idx = st.selectbox(
-            "Select criterion to remove",
+            t_dict["remove_crit_sel"],
             options=list(range(len(row_labels))),
             format_func=lambda i: row_labels[i] if i < len(row_labels) else "",
             key=f"sel_crit_{editor_key}",
@@ -889,7 +1417,7 @@ def matrix_inputs(alts, use_default=False, preset_gen=0):
 
     with del_col:
         if st.button(
-            "🗑️ Remove Criterion",
+            t_dict["remove_crit_btn"],
             key=f"del_crit_{editor_key}",
             type="secondary",
             use_container_width=True,
@@ -903,17 +1431,17 @@ def matrix_inputs(alts, use_default=False, preset_gen=0):
     return edited_df
 
 
-def tree_inputs(alts, use_default=False, preset_gen=0):
-    st.caption("For each alternative: its cost and the expected return if demand is high or low.")
+def tree_inputs(alts, use_default=False, preset_gen=0, t_dict=TRANSLATIONS["en"]):
+    st.caption(t_dict["tree_caption"])
 
     root_label = DEFAULT_ROOT_LABEL
 
     name_taken = DO_NOTHING.lower() in {a.lower() for a in alts}
     include_do_nothing = st.checkbox(
-        f"Add the '{DO_NOTHING}' option (Decision Tree only)",
+        t_dict["add_do_nothing"].format(name=DO_NOTHING),
         value=use_default,
         disabled=name_taken,
-        help="This option is evaluated in the Decision Tree only. It is not part of the Decision Matrix.",
+        help=t_dict["do_nothing_help"],
     )
     add_do_nothing = include_do_nothing and not name_taken
     tree_alts = alts + [DO_NOTHING] if add_do_nothing else list(alts)
@@ -941,8 +1469,8 @@ def tree_inputs(alts, use_default=False, preset_gen=0):
         height=tree_height,
     )
     default_prob = float(D["prob_high_demand"]) if use_default else 0.50
-    prob_high = st.slider("Probability of high demand", 0.0, 1.0, default_prob, 0.05)
-    st.caption(f"Probability of low demand = {1 - prob_high:.2f}")
+    prob_high = st.slider(t_dict["prob_high_label"], 0.0, 1.0, default_prob, 0.05)
+    st.caption(t_dict["prob_low_caption"].format(p_low=1 - prob_high))
     return tree_alts, tree_df, prob_high, root_label
 
 
@@ -991,29 +1519,29 @@ use_default_data = st.session_state["data_mode"] == "default"
 preset_gen = st.session_state["preset_gen"]
 
 with st.container(border=True):
-    hdr_col, clr_col, def_col = st.columns([5.2, 1, 1.1])
+    hdr_col, clr_col, def_col = st.columns([5.2, 1.1, 1.1])
     with hdr_col:
-        step_header("A", "Problem Definition", "Who is deciding, what is the problem, and what are the options?")
+        step_header("A", T["step_a_title"], T["step_a_sub"])
     with clr_col:
-        st.button("🗑️ Clear", type="secondary", use_container_width=True, on_click=clear_all_inputs)
+        st.button(T["clear_btn"], type="secondary", use_container_width=True, on_click=clear_all_inputs)
     with def_col:
-        st.button("📥 Default", type="secondary", use_container_width=True, on_click=load_default_inputs)
+        st.button(T["default_btn"], type="secondary", use_container_width=True, on_click=load_default_inputs)
 
     c1, c2 = st.columns(2)
     company_name = c1.text_input(
-        "Company / Organization",
-        placeholder="Enter company or organization name",
+        T["company_label"],
+        placeholder=T["company_ph"],
         key="company_input",
     )
     problem_title = c2.text_input(
-        "Problem to solve",
-        placeholder="Enter the decision problem",
+        T["problem_label"],
+        placeholder=T["problem_ph"],
         key="problem_input",
     )
 
     n_alts = int(
         st.number_input(
-            "Number of alternatives",
+            T["n_alts_label"],
             min_value=2,
             max_value=8,
             step=1,
@@ -1026,61 +1554,55 @@ with st.container(border=True):
         alts.append(
             name_cols[i % len(name_cols)]
             .text_input(
-                f"Alternative {i + 1}",
-                placeholder=f"Enter Alternative {i + 1} name",
+                T["alt_label"].format(i=i + 1),
+                placeholder=T["alt_ph"].format(i=i + 1),
                 key=f"alt_{i}",
             )
             .strip()
         )
 
 if any(a == "" for a in alts):
-    st.info("Enter a name for every alternative (or click 'Default' to load sample data).")
+    st.info(T["err_empty_alts"])
     st.stop()
 if len({a.lower() for a in alts}) != len(alts):
-    st.error("Alternative names must not be duplicated.")
+    st.error(T["err_dup_alts"])
     st.stop()
 if any(a.lower() in RESERVED_NAMES for a in alts):
-    st.error("Alternative names cannot be 'Criterion', 'Type' or 'Weight'.")
+    st.error(T["err_reserved_alts"])
     st.stop()
 
-# Containers are created in display order (B, then C) but filled C first,
-# because the technique checkboxes in C decide what B shows.
 cont_b = st.container(border=True)
 cont_c = st.container(border=True)
 
 # ------------------------------------------------ C. Apply Decision Techniques
 with cont_c:
-    step_header(
-        "C",
-        "Apply Decision Techniques",
-        "Choose how to solve the problem: Decision Matrix, Decision Tree, or both (to compare them).",
-    )
+    step_header("C", T["step_c_title"], T["step_c_sub"])
     t1, t2 = st.columns(2)
     with t1:
         st.markdown(
             technique_card(
                 "matrix",
-                "Decision Matrix",
-                "Scores each alternative against weighted criteria (benefit / cost) and ranks them by total weighted score.",
-                "Criteria-Based Scoring",
+                T["matrix_name"],
+                T["matrix_desc"],
+                T["matrix_pill"],
             ),
             unsafe_allow_html=True,
         )
-        use_matrix = st.checkbox("Decision Matrix", value=True, key="use_matrix_cb")
+        use_matrix = st.checkbox(T["matrix_name"], value=True, key="use_matrix_cb")
     with t2:
         st.markdown(
             technique_card(
                 "tree",
-                "Decision Tree",
-                "Uses probabilities, costs and returns to compute the Expected Return and Net EV (expected return − cost) of each alternative.",
-                "Probability & EV Analysis",
+                T["tree_name"],
+                T["tree_desc"],
+                T["tree_pill"],
             ),
             unsafe_allow_html=True,
         )
-        use_tree = st.checkbox("Decision Tree", value=True, key="use_tree_cb")
+        use_tree = st.checkbox(T["tree_name"], value=True, key="use_tree_cb")
     if not (use_matrix or use_tree):
-        st.warning("Select at least one technique.")
-    calculate = st.button("Calculate", type="primary", disabled=not (use_matrix or use_tree))
+        st.warning(T["warn_no_tech"])
+    calculate = st.button(T["calculate_btn"], type="primary", disabled=not (use_matrix or use_tree))
 
 # ------------------------------------------------------------ B. Data Input
 matrix_df = tree_df = prob_high = None
@@ -1088,30 +1610,26 @@ tree_alts = []
 root_label = DEFAULT_ROOT_LABEL
 
 with cont_b:
-    step_header(
-        "B",
-        "Data Input",
-        "Enter the data for the technique(s) you selected in Part C. You can change any number and press Calculate again.",
-    )
+    step_header("B", T["step_b_title"], T["step_b_sub"])
     labels = []
     if use_matrix:
-        labels.append("Criteria & scores (Decision Matrix)")
+        labels.append(T["tab_matrix_input"])
     if use_tree:
-        labels.append("Costs, returns & probability (Decision Tree)")
+        labels.append(T["tab_tree_input"])
 
     if not labels:
-        st.info("Tick at least one technique in Part C to enter its data.")
+        st.info(T["info_tick_tech"])
     else:
         tabs = st.tabs(labels)
         pos = 0
         if use_matrix:
             with tabs[pos]:
-                matrix_df = matrix_inputs(alts, use_default=use_default_data, preset_gen=preset_gen)
+                matrix_df = matrix_inputs(alts, use_default=use_default_data, preset_gen=preset_gen, t_dict=T)
             pos += 1
         if use_tree:
             with tabs[pos]:
                 tree_alts, tree_df, prob_high, root_label = tree_inputs(
-                    alts, use_default=use_default_data, preset_gen=preset_gen
+                    alts, use_default=use_default_data, preset_gen=preset_gen, t_dict=T
                 )
 
 current_sig = repr(
@@ -1160,8 +1678,8 @@ if calculate:
         st.error(str(err))
     else:
         st.session_state["dss"] = {
-            "company": company_name.strip() or "Organization",
-            "problem": problem_title.strip() or "Decision Problem",
+            "company": company_name.strip() or T["default_org"],
+            "problem": problem_title.strip() or T["default_prob_title"],
             "matrix": matrix_res,
             "tree": tree_res,
             "comparison": comparison,
@@ -1176,9 +1694,9 @@ if state:
     m_res, t_res, cmp_res = state["matrix"], state["tree"], state["comparison"]
 
     with st.container(border=True):
-        step_header("D", "Results & Recommendation")
+        step_header("D", T["step_d_title"])
         if state["sig"] != current_sig:
-            st.warning("You changed the inputs or the techniques. Press Calculate to refresh the results.")
+            st.warning(T["warn_stale_inputs"])
 
         st.markdown(f"### {state['company']}")
         st.caption(state["problem"])
@@ -1186,83 +1704,85 @@ if state:
         # --- recommended decision
         if cmp_res is not None and cmp_res["agreed"]:
             st.markdown(
-                best_card("RECOMMENDED DECISION", cmp_res["matrix_best"], "Both techniques agree on this alternative."),
+                best_card(T["rec_label"], cmp_res["matrix_best"], T["rec_both_agree"]),
                 unsafe_allow_html=True,
             )
         elif cmp_res is not None:
             b1, b2 = st.columns(2)
             b1.markdown(
-                best_card("DECISION MATRIX SUGGESTS", cmp_res["matrix_best"], f"Total score {m_res['best_score']:g}"),
+                best_card(
+                    T["rec_matrix_suggests"],
+                    cmp_res["matrix_best"],
+                    T["rec_score_note"].format(score=f"{m_res['best_score']:g}"),
+                ),
                 unsafe_allow_html=True,
             )
             b2.markdown(
-                best_card("DECISION TREE SUGGESTS", cmp_res["tree_best"], f"Net EV {t_res['best_net_ev']:g}"),
+                best_card(
+                    T["rec_tree_suggests"],
+                    cmp_res["tree_best"],
+                    T["rec_ev_note"].format(ev=f"{t_res['best_net_ev']:g}"),
+                ),
                 unsafe_allow_html=True,
             )
         elif m_res is not None:
             st.markdown(
                 best_card(
-                    "RECOMMENDED DECISION",
+                    T["rec_label"],
                     m_res["best_alternative"],
-                    f"Based on the Decision Matrix · total score {m_res['best_score']:g}",
+                    T["rec_matrix_note"].format(score=f"{m_res['best_score']:g}"),
                 ),
                 unsafe_allow_html=True,
             )
         elif t_res is not None:
             st.markdown(
                 best_card(
-                    "RECOMMENDED DECISION",
+                    T["rec_label"],
                     t_res["best_alternative"],
-                    f"Based on the Decision Tree · Net EV {t_res['best_net_ev']:g}",
+                    T["rec_tree_note"].format(ev=f"{t_res['best_net_ev']:g}"),
                 ),
                 unsafe_allow_html=True,
             )
 
         # --- ranking
-        st.markdown("#### Ranking of alternatives")
+        st.markdown(f"#### {T['ranking_header']}")
         rank_cols = st.columns(int(m_res is not None) + int(t_res is not None))
         k = 0
         if m_res is not None:
             with rank_cols[k]:
-                render_ranking(m_res["results_df"], "Total Score", "Decision Matrix")
+                render_ranking(m_res["results_df"], "Total Score", T["matrix_name"])
             k += 1
         if t_res is not None:
             with rank_cols[k]:
-                render_ranking(t_res["results_df"], "Net EV", "Decision Tree")
+                render_ranking(t_res["results_df"], "Net EV", T["tree_name"])
 
         # --- details with step-by-step calculations inside the tables
         tab_labels = []
         if m_res is not None:
-            tab_labels.append("Decision Matrix")
+            tab_labels.append(T["matrix_name"])
         if t_res is not None:
-            tab_labels.append("Decision Tree")
+            tab_labels.append(T["tree_name"])
         if cmp_res is not None:
-            tab_labels.append("Comparison")
+            tab_labels.append(T["tab_comparison"])
         res_tabs = st.tabs(tab_labels)
         pos = 0
 
         if m_res is not None:
             with res_tabs[pos]:
-                st.caption(
-                    "Step-by-step formula: Total Score = Σ [ Effective Score × Weight ] "
-                    "(benefit: +score; cost: −score)."
-                )
+                st.caption(T["matrix_formula_cap"])
                 matrix_steps_df = build_matrix_steps_df(m_res, state.get("matrix_inputs"))
-                render_flex_table(matrix_steps_df, multiline_cols=["Calculation Steps"])
+                render_flex_table(matrix_steps_df, multiline_cols=["Calculation Steps"], dir_attr=DIR_ATTR)
                 st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"])
-                st.info(format_matrix_summary(m_res))
+                st.info(format_matrix_summary(m_res, T))
             pos += 1
 
         if t_res is not None:
             with res_tabs[pos]:
-                st.caption(
-                    "Step-by-step formulas: Expected Return = (P_high × High Return) + (P_low × Low Return)  |  "
-                    "Net EV = Expected Return − Cost."
-                )
+                st.caption(T["tree_formula_cap"])
                 tree_steps_df = build_tree_steps_df(t_res, state.get("tree_inputs"))
-                render_flex_table(tree_steps_df)
+                render_flex_table(tree_steps_df, dir_attr=DIR_ATTR)
                 st.bar_chart(t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]])
-                st.markdown("**Decision tree diagram**")
+                st.markdown(f"**{T['tree_diagram_header']}**")
                 t_alts, t_costs, t_highs, t_lows, t_p, t_root = state["tree_inputs"]
                 st.graphviz_chart(
                     build_tree_dot(
@@ -1276,24 +1796,18 @@ if state:
                         is_dark=IS_DARK,
                     )
                 )
-                st.info(format_tree_summary(t_res, state["tree_inputs"]))
+                st.info(format_tree_summary(t_res, state["tree_inputs"], T))
             pos += 1
 
         if cmp_res is not None:
             with res_tabs[pos]:
-                render_flex_table(cmp_res["comparison_df"].astype(str))
+                render_flex_table(cmp_res["comparison_df"].astype(str), dir_attr=DIR_ATTR)
                 matrix_names = set(m_res["results_df"]["Alternative"])
                 only_tree = [a for a in state["tree_inputs"][0] if a not in matrix_names]
                 if only_tree:
-                    st.caption(
-                        f"{', '.join(only_tree)}: evaluated in the Decision Tree only, "
-                        "so it has no Decision Matrix rank."
-                    )
+                    st.caption(T["only_tree_cap"].format(alts=", ".join(only_tree)))
                 if cmp_res["agreed"]:
-                    st.success(format_comparison_summary(m_res, t_res, cmp_res))
+                    st.success(format_comparison_summary(m_res, t_res, cmp_res, T))
                 else:
-                    st.warning(format_comparison_summary(m_res, t_res, cmp_res))
-                    st.caption(
-                        "Differences are normal: the Decision Matrix relies on criterion weights and scores, "
-                        "whereas the Decision Tree relies on probabilities, returns, and cost (Net EV)."
-                    )
+                    st.warning(format_comparison_summary(m_res, t_res, cmp_res, T))
+                    st.caption(T["diff_note_cap"])
