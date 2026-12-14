@@ -176,6 +176,62 @@ if IS_DARK:
     .best-card .label { font-size: 0.74rem; letter-spacing: 0.09em; color: #7dd3fc !important; font-weight: 700; text-transform: uppercase; }
     .best-card .name { font-size: 1.65rem; font-weight: 800; margin: 0.2rem 0; color: #ffffff !important; }
     .best-card .note { color: #e2e8f0 !important; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+
+    /* Flexible Result Table (Dark Mode) */
+    .flex-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: visible;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-radius: 12px;
+        background: #0b1220;
+        margin: 0.35rem 0 0.85rem 0;
+    }
+    .flex-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        color: #f1f5f9;
+    }
+    .flex-table thead th {
+        background: #131c31;
+        color: #7dd3fc;
+        font-weight: 700;
+        text-align: left;
+        padding: 0.65rem 0.85rem;
+        border-bottom: 1.5px solid rgba(148, 163, 184, 0.28);
+        white-space: nowrap;
+    }
+    .flex-table tbody td {
+        padding: 0.65rem 0.85rem;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        vertical-align: top;
+        color: #f8fafc;
+        font-variant-numeric: tabular-nums;
+    }
+    .flex-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .flex-table tbody tr:hover td {
+        background: rgba(56, 189, 248, 0.06);
+    }
+    .flex-steps-cell {
+        line-height: 1.55;
+        min-width: 240px;
+    }
+    .flex-step-line {
+        display: block;
+        padding: 1px 0;
+    }
+    .flex-step-total {
+        display: block;
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px dashed rgba(125, 211, 252, 0.35);
+        font-weight: 800;
+        color: #38bdf8;
+    }
+
     div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
         background-color: #0f172a !important;
         border: 1px solid rgba(148, 163, 184, 0.34) !important;
@@ -350,6 +406,62 @@ else:
     .best-card .label { font-size: 0.74rem; letter-spacing: 0.09em; color: #0369a1 !important; font-weight: 700; text-transform: uppercase; }
     .best-card .name { font-size: 1.65rem; font-weight: 800; margin: 0.2rem 0; color: #0f172a !important; }
     .best-card .note { color: #334155 !important; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+
+    /* Flexible Result Table (Light Mode) */
+    .flex-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: visible;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        background: #ffffff;
+        margin: 0.35rem 0 0.85rem 0;
+    }
+    .flex-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        color: #0f172a;
+    }
+    .flex-table thead th {
+        background: #f1f5f9;
+        color: #0369a1;
+        font-weight: 800;
+        text-align: left;
+        padding: 0.65rem 0.85rem;
+        border-bottom: 1.5px solid #cbd5e1;
+        white-space: nowrap;
+    }
+    .flex-table tbody td {
+        padding: 0.65rem 0.85rem;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: top;
+        color: #0f172a;
+        font-variant-numeric: tabular-nums;
+    }
+    .flex-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+    .flex-table tbody tr:hover td {
+        background: #f8fafc;
+    }
+    .flex-steps-cell {
+        line-height: 1.55;
+        min-width: 240px;
+    }
+    .flex-step-line {
+        display: block;
+        padding: 1px 0;
+    }
+    .flex-step-total {
+        display: block;
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px dashed #94a3b8;
+        font-weight: 800;
+        color: #0369a1;
+    }
+
     div[data-baseweb="input"] > div, div[data-baseweb="select"] > div {
         background-color: #ffffff !important;
         border: 1.5px solid #94a3b8 !important;
@@ -470,6 +582,40 @@ def technique_card(variant, title, desc, pill_text):
     )
 
 
+def render_flex_table(df, multiline_cols=None):
+    """Renders a fully flexible HTML table that expands vertically without scrollbars
+    and displays each step on its own line inside the same cell."""
+    multiline_cols = set(multiline_cols or [])
+    headers = "".join(f"<th>{html.escape(str(col))}</th>" for col in df.columns)
+    body_rows = []
+    for _, row in df.iterrows():
+        cells = []
+        for col in df.columns:
+            val = "" if pd.isna(row[col]) else str(row[col])
+            if col in multiline_cols:
+                parts = [p for p in val.split("\n") if p.strip()]
+                formatted_lines = []
+                for p in parts:
+                    if p.startswith("Total ="):
+                        formatted_lines.append(f'<span class="flex-step-total">{html.escape(p)}</span>')
+                    else:
+                        formatted_lines.append(f'<span class="flex-step-line">{html.escape(p)}</span>')
+                cells.append(f'<td class="flex-steps-cell">{"".join(formatted_lines)}</td>')
+            else:
+                cells.append(f"<td>{html.escape(val)}</td>")
+        body_rows.append(f"<tr>{''.join(cells)}</tr>")
+
+    table_html = (
+        '<div class="flex-table-wrap">'
+        '<table class="flex-table">'
+        f"<thead><tr>{headers}</tr></thead>"
+        f"<tbody>{''.join(body_rows)}</tbody>"
+        "</table>"
+        "</div>"
+    )
+    st.markdown(table_html, unsafe_allow_html=True)
+
+
 def build_matrix_inputs(df, alternatives):
     scores, weights, types = {}, {}, {}
     for _, row in df.iterrows():
@@ -507,18 +653,19 @@ def build_matrix_steps_df(m_res, matrix_inputs_tuple):
         if idx is None:
             steps_col.append("")
             continue
-        terms = []
+        lines = []
         for crit, w in weights.items():
             raw_v = scores[crit][idx]
             ctype = types.get(crit, "benefit")
             eff_v = -raw_v if ctype == "cost" else raw_v
             w_val = eff_v * w
             if ctype == "cost":
-                terms.append(f"{crit} (cost): (-{raw_v:g}) × {w:g} = {w_val:g}")
+                lines.append(f"{crit} (cost): (-{raw_v:g}) × {w:g} = {w_val:g}")
             else:
-                terms.append(f"{crit} (benefit): {raw_v:g} × {w:g} = {w_val:g}")
+                lines.append(f"{crit} (benefit): {raw_v:g} × {w:g} = {w_val:g}")
         total_v = float(row["Total Score"])
-        steps_col.append(" + ".join(terms) + f" → Total = {total_v:g}")
+        lines.append(f"Total = {total_v:g}")
+        steps_col.append("\n".join(lines))
 
     df["Calculation Steps"] = steps_col
     return df
@@ -698,12 +845,14 @@ def matrix_inputs(alts, use_default=False, preset_gen=0):
 
     base_df = st.session_state["matrix_base_df"]
     editor_key = f"matrix_{preset_gen}_{st.session_state['matrix_table_gen']}_" + "|".join(alts)
+    dynamic_height = (len(base_df) + 2) * 35 + 12
 
     edited_df = st.data_editor(
         base_df,
         num_rows="dynamic",
         key=editor_key,
         use_container_width=True,
+        height=dynamic_height,
         column_config={
             "Type": st.column_config.SelectboxColumn("Type", options=["benefit", "cost"], required=True),
             "Weight": st.column_config.NumberColumn("Weight", min_value=0.0),
@@ -782,11 +931,14 @@ def tree_inputs(alts, use_default=False, preset_gen=0):
             }
         )
 
+    tree_height = (len(tree_rows) + 1) * 35 + 10
     tree_df = st.data_editor(
         pd.DataFrame(tree_rows),
         key=f"tree_{preset_gen}_" + "|".join(tree_alts),
         disabled=["Alternative"],
         hide_index=True,
+        use_container_width=True,
+        height=tree_height,
     )
     default_prob = float(D["prob_high_demand"]) if use_default else 0.50
     prob_high = st.slider("Probability of high demand", 0.0, 1.0, default_prob, 0.05)
@@ -1096,7 +1248,7 @@ if state:
                     "(benefit: +score; cost: −score)."
                 )
                 matrix_steps_df = build_matrix_steps_df(m_res, state.get("matrix_inputs"))
-                st.dataframe(matrix_steps_df, hide_index=True, use_container_width=True)
+                render_flex_table(matrix_steps_df, multiline_cols=["Calculation Steps"])
                 st.bar_chart(m_res["results_df"].set_index("Alternative")["Total Score"])
                 st.info(format_matrix_summary(m_res))
             pos += 1
@@ -1108,7 +1260,7 @@ if state:
                     "Net EV = Expected Return − Cost."
                 )
                 tree_steps_df = build_tree_steps_df(t_res, state.get("tree_inputs"))
-                st.dataframe(tree_steps_df, hide_index=True, use_container_width=True)
+                render_flex_table(tree_steps_df)
                 st.bar_chart(t_res["results_df"].set_index("Alternative")[["Expected Return", "Net EV"]])
                 st.markdown("**Decision tree diagram**")
                 t_alts, t_costs, t_highs, t_lows, t_p, t_root = state["tree_inputs"]
@@ -1129,7 +1281,7 @@ if state:
 
         if cmp_res is not None:
             with res_tabs[pos]:
-                st.dataframe(cmp_res["comparison_df"].astype(str), hide_index=True, use_container_width=True)
+                render_flex_table(cmp_res["comparison_df"].astype(str))
                 matrix_names = set(m_res["results_df"]["Alternative"])
                 only_tree = [a for a in state["tree_inputs"][0] if a not in matrix_names]
                 if only_tree:
